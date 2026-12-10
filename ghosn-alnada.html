@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>مطعم غصن الندى | اطلالة على السد والوادي</title>
+<title>غصن الندى | مطعم وكافيه - إطلالة على السد</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Amiri:wght@700&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif}
@@ -15,19 +15,20 @@ a{text-decoration:none}
 nav{position:sticky;top:0;z-index:99;background:rgba(255,255,255,.96);display:flex;justify-content:space-between;align-items:center;padding:14px 5%;box-shadow:0 2px 20px rgba(0,0,0,.08)}
 .logo{font-family:'Amiri',serif;font-size:28px;font-weight:700;color:var(--green)}
 .logo b{color:var(--gold)}
-nav .links a{margin:0 12px;color:#333;font-weight:700;font-size:15px}
-nav .cta{background:var(--green);color:#fff;padding:10px 20px;border-radius:30px;font-weight:700}
+nav .links a{margin:0 10px;color:#333;font-weight:700;font-size:14px}
+nav .cta{background:var(--green);color:#fff;padding:10px 18px;border-radius:30px;font-weight:700;font-size:14px}
 .hero{position:relative;height:92vh;min-height:580px;overflow:hidden;display:flex;align-items:flex-end}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,.05) 55%,rgba(0,0,0,.25))}
 .hero-content{position:relative;z-index:2;color:#fff;padding:0 5% 50px;width:100%}
 .badge{background:var(--gold);color:#111;padding:7px 15px;border-radius:20px;font-size:13px;font-weight:900;display:inline-block}
-.hero-content h1{font-family:'Amiri',serif;font-size:66px;line-height:1.1;margin:15px 0 10px}
+.hero-content h1{font-family:'Amiri',serif;font-size:62px;line-height:1.1;margin:15px 0 10px}
 .hero-content h1 span{color:var(--gold)}
 .hero-content p{font-size:18px;max-width:620px;opacity:.95;line-height:1.7}
 .hero-btns{margin-top:22px;display:flex;gap:12px;flex-wrap:wrap}
 .btn-gold{background:var(--gold);color:#111;padding:14px 28px;border-radius:30px;font-weight:900}
 .btn-white{background:#fff;color:#111;padding:14px 28px;border-radius:30px;font-weight:900}
+.btn-green{background:var(--green);color:#fff;padding:14px 28px;border-radius:30px;font-weight:900}
 .features{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;padding:30px 5%;max-width:1200px;margin:-40px auto 0;position:relative;z-index:3}
 .feat{background:#fff;border-radius:20px;padding:22px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.1)}
 .feat .e{font-size:32px}.feat h3{margin:8px 0 5px;color:var(--green)}.feat p{font-size:13px;color:#777}
@@ -40,13 +41,13 @@ nav .cta{background:var(--green);color:#fff;padding:10px 20px;border-radius:30px
 .about h3{font-size:28px;color:var(--green);line-height:1.4}
 .about p{color:#666;line-height:1.9;margin:15px 0}
 .menu-bg{background:var(--green);color:#fff;padding:60px 5%}
-.tabs{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:30px}
-.tab{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;padding:10px 22px;border-radius:30px;cursor:pointer;font-weight:700}
+.tabs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:30px}
+.tab{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;padding:10px 18px;border-radius:30px;cursor:pointer;font-weight:700;font-size:14px}
 .tab.active{background:var(--gold);color:#111;border-color:var(--gold)}
 .menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;max-width:1000px;margin:auto}
-.dish{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:20px;display:flex;justify-content:space-between;gap:15px}
-.dish h3{font-size:18px}.dish p{font-size:13px;opacity:.8;margin-top:6px}
-.price{color:var(--gold);font-weight:900;font-size:20px;white-space:nowrap}
+.dish{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px;display:flex;justify-content:space-between;gap:15px}
+.dish h3{font-size:16px}.dish p{font-size:12px;opacity:.8;margin-top:5px}
+.price{color:var(--gold);font-weight:900;font-size:18px;white-space:nowrap}
 .view-gallery{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 .view-gallery img{width:100%;height:260px;object-fit:cover;border-radius:18px}
 .view-gallery .big{grid-row:span 2;height:532px}
@@ -59,49 +60,58 @@ nav .cta{background:var(--green);color:#fff;padding:10px 20px;border-radius:30px
 footer{background:var(--dark);color:#ccc;text-align:center;padding:35px 20px}
 footer a{color:var(--gold);font-weight:700}
 .float-wa{position:fixed;bottom:20px;left:20px;background:#25D366;color:#fff;width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 10px 25px rgba(0,0,0,.3);z-index:100}
-@media(max-width:800px){.hero-content h1{font-size:40px}.features{grid-template-columns:1fr 1fr}.about,.booking{grid-template-columns:1fr}.menu-grid,.view-gallery{grid-template-columns:1fr}.view-gallery .big{height:260px;grid-row:auto}nav .links{display:none}}
+@media(max-width:800px){.hero-content h1{font-size:38px}.features{grid-template-columns:1fr 1fr}.about,.booking{grid-template-columns:1fr}.menu-grid,.view-gallery{grid-template-columns:1fr}.view-gallery .big{height:260px;grid-row:auto}nav .links{display:none}}
 </style>
 </head>
 <body>
-<div class="topbar">🌿 مطعم غصن الندى - إطلالة مباشرة على السد والوادي <span> | احجز طاولتك على الإطلالة - 0781094619</span></div>
-<nav><div class="logo">غصن <b>الندى</b> 🌿</div><div class="links"><a href="#menu">القائمة</a><a href="#view">الإطلالة</a><a href="#about">قصتنا</a><a href="#book">احجز</a></div><a class="cta" href="https://wa.me/962781094619">احجز الآن</a></nav>
+<div class="topbar">🌿 غصن الندى - مطعم وكافيه - إطلالة على السد <span> | 0781094619</span></div>
+<nav><div class="logo">غصن <b>الندى</b> 🌿</div><div class="links"><a href="#menu">المنيو</a><a href="#view">الإطلالة</a><a href="#about">عنا</a><a href="#book">احجز</a></div><a class="cta" href="https://wa.me/962781094619">احجز الآن</a></nav>
 
 <section class="hero">
   <img src="ghosn1.jpg" alt="غصن الندى - اطلالة على السد">
   <div class="hero-content">
-    <span class="badge">✨ مطعم وقاعة مناسبات - على السد مباشرة</span>
-    <h1>بتاكل وانت شايف<br><span>السد والوادي كله</span></h1>
-    <p>قاعة زجاجية كاملة على إطلالة السد والجبال الخضرا. طاولة بيضا، قهوتك، والسد قدامك. هاد المكان اللي الكل بيحكي عنه.</p>
-    <div class="hero-btns"><a class="btn-gold" href="#book">احجز طاولة على السد 📲</a><a class="btn-white" href="#menu">شوف القائمة 🍽️</a></div>
+    <span class="badge">☕ مطعم وكافيه - على السد مباشرة</span>
+    <h1>أكل طيب .. قهوة طيبة ..<br><span>وإطلالة على السد</span></h1>
+    <p>مطعم وكافيه بقاعة زجاجية كاملة على إطلالة السد والجبال الخضرا. فطور، غداء، عشاء، وقهوتك على الإطلالة.</p>
+    <div class="hero-btns"><a class="btn-gold" href="#book">احجز طاولتك 📲</a><a class="btn-white" href="#menu">شوف المنيو 🍽️</a><a class="btn-green" href="https://maps.app.goo.gl/8aJ1jp8BGCUGana3A?g_st=ac">الموقع على الخريطة 📍</a></div>
   </div>
 </section>
 
 <div class="features">
-  <div class="feat"><div class="e">🏞️</div><h3>إطلالة على السد</h3><p>أجمل إطلالة في المنطقة كلها</p></div>
-  <div class="feat"><div class="e">🌿</div><h3>طبيعة وخضار</h3><p>نباتات طبيعية بكل مكان</p></div>
-  <div class="feat"><div class="e">💍</div><h3>مناسبات وأعراس</h3><p>قاعة زجاجية تتسع لـ 300 شخص</p></div>
-  <div class="feat"><div class="e">🍽️</div><h3>أكل شرقي وغربي</h3><p>مشاوي، أطباق عالمية، وحلويات</p></div>
+  <div class="feat"><div class="e">🏞️</div><h3>إطلالة على السد</h3><p>طاولتك على القزاز والسد قدامك</p></div>
+  <div class="feat"><div class="e">🍽️</div><h3>مطعم</h3><p>وجبات رئيسية، برجر، بيتزا، مشاوي</p></div>
+  <div class="feat"><div class="e">☕</div><h3>كافيه</h3><p>قهوة مختصة ومشروبات ساخنة وباردة</p></div>
+  <div class="feat"><div class="e">🌿</div><h3>طبيعة وخضار</h3><p>قعدة هادية بين الخضار والجبال</p></div>
 </div>
 
 <section class="section" id="about">
-  <h2>ليش الكل بيحكي عن <span>غصن الندى؟</span></h2>
-  <p class="sub">لأنك ما بتلاقي هيك إطلالة بأي مكان ثاني</p>
+  <h2>غصن الندى - <span>مطعم وكافيه</span></h2>
+  <p class="sub">مش قاعة مناسبات - هون بتيجي تاكل وتروق على الإطلالة</p>
   <div class="about">
     <img src="ghosn4.jpg">
-    <div><h3>طاولتك على القزاز .. والسد قدامك</h3><p>مطعمنا مصمم بقاعة زجاجية ضخمة من الأرض للسقف، عشان وانت قاعد بتتغدى مع عيلتك، تكون شايف السد والوادي والجبال الخضرا كأنك قاعد بالطبيعة.</p><p>✅ طاولات على الإطلالة مباشرة<br>✅ قسم عائلات + قسم خاص للمناسبات<br>✅ مواقف مجانية وواسعة<br>✅ أكل فريش وخدمة سريعة</p></div>
+    <div><h3>بتاكل قهوتك وانت شايف السد كله</h3><p>مطعمنا قاعة زجاجية من الأرض للسقف على إطلالة السد والوادي. بتيجي مع عيلتك تتغدى، أو مع صحابك تشرب قهوة، أو لحالك تروق على المنظر.</p><p>✅ وجبات رئيسية، برجر، بيتزا، سندويشات<br>✅ قهوة مختصة، اسبريسو، كابتشينو، لاتيه<br>✅ عصائر فريش، كوكتيل، مشروبات باردة<br>✅ قعدة داخلية مكيفة + تراس على الإطلالة<br>✅ مواقف مجانية</p></div>
   </div>
 </section>
 
 <section class="menu-bg" id="menu">
-  <h2 style="text-align:center;font-family:'Amiri',serif;font-size:38px">قائمة <span style="color:var(--gold)">غصن الندى</span></h2>
-  <p style="text-align:center;opacity:.8;margin:10px 0 25px">أطيب الأطباق - اضغط على التصنيف</p>
-  <div class="tabs"><button class="tab active" onclick="showMenu('mashawi',this)">🔥 مشاوي</button><button class="tab" onclick="showMenu('main',this)">🍽️ أطباق رئيسية</button><button class="tab" onclick="showMenu('sweets',this)">🍰 حلويات</button><button class="tab" onclick="showMenu('drinks',this)">🥤 مشروبات</button></div>
+  <h2 style="text-align:center;font-family:'Amiri',serif;font-size:38px">منيو <span style="color:var(--gold)">غصن الندى</span></h2>
+  <p style="text-align:center;opacity:.8;margin:10px 0 25px">المنيو الحقيقي - اضغط على التصنيف</p>
+  <div class="tabs">
+    <button class="tab active" onclick="showMenu('main',this)">🍽️ وجبات رئيسية</button>
+    <button class="tab" onclick="showMenu('burger',this)">🍔 برجر</button>
+    <button class="tab" onclick="showMenu('pizza',this)">🍕 بيتزا</button>
+    <button class="tab" onclick="showMenu('sand',this)">🥪 سندويشات</button>
+    <button class="tab" onclick="showMenu('hot',this)">☕ مشروبات ساخنة</button>
+    <button class="tab" onclick="showMenu('cold',this)">🥤 باردة وكوكتيل</button>
+    <button class="tab" onclick="showMenu('juice',this)">🍊 عصائر</button>
+  </div>
   <div class="menu-grid" id="menuGrid"></div>
+  <p style="text-align:center;margin-top:25px;font-size:13px;opacity:.7">الأسعار بالدينار الأردني - شاملة الضريبة</p>
 </section>
 
 <section class="section" id="view">
   <h2>الإطلالة اللي <span>ما بتتعوض</span></h2>
-  <p class="sub">صور حقيقية 100% - من المطعم نفسه - السد، الوادي، والطاولات على القزاز</p>
+  <p class="sub">صور حقيقية من المطعم - السد، الوادي، والطاولات على القزاز</p>
   <div class="view-gallery">
     <img class="big" src="ghosn1.jpg">
     <img src="ghosn6.jpg">
@@ -115,28 +125,122 @@ footer a{color:var(--gold);font-weight:700}
 
 <section class="section" id="book">
   <h2>احجز طاولتك <span>على السد</span></h2>
-  <p class="sub">طاولات الإطلالة بتخلص بسرعة - خصوصاً بالويكند - احجز قبل ما تيجي</p>
+  <p class="sub">طاولات الإطلالة بتخلص بسرعة بالويكند - احجز قبل ما تيجي</p>
   <div class="booking">
     <form onsubmit="bookNow(event)">
       <input id="name" placeholder="اسمك الكريم *" required>
       <input id="phone" placeholder="رقم تلفونك *" required>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><input id="date" type="date" required><input id="time" type="time" required></div>
-      <select id="persons"><option>شخصين - رومانسي ❤️</option><option>4 أشخاص - عائلة</option><option>6 أشخاص</option><option>8+ - مناسبة / عزومة</option><option>حجز قاعة كاملة - عرس / خطبة</option></select>
-      <select id="place"><option>طاولة على القزاز - على السد مباشرة 🏞️</option><option>طاولة على التراس الخارجي</option><option>طاولة جوا القاعة الزجاجية</option><option>قسم عائلات خاص</option></select>
-      <textarea id="note" placeholder="ملاحظات: عيد ميلاد، عرس، كرسي أطفال..."></textarea>
+      <select id="persons"><option>شخصين</option><option>4 أشخاص - عائلة</option><option>6 أشخاص</option><option>8+ أشخاص</option></select>
+      <select id="place"><option>طاولة على القزاز - على السد مباشرة 🏞️</option><option>طاولة على التراس الخارجي</option><option>طاولة جوا القاعة الزجاجية</option></select>
+      <textarea id="note" placeholder="ملاحظات..."></textarea>
       <button type="submit">تأكيد الحجز على واتساب ✅</button>
     </form>
-    <div class="info"><h3>📍 معلومات المطعم</h3><p>📍 الموقع: (حط العنوان هون - جنب السد)<br>⏰ الدوام: كل يوم من 11 صباحاً لـ 12 ليلاً<br>📞 تلفون: 0781094619<br>💍 المناسبات: أعراس، خطبة، عيد ميلاد، تخرج<br>🅿️ مواقف: مجانية وواسعة<br>🏞️ الإطلالة: مباشرة على السد والوادي</p><a href="https://wa.me/962781094619" style="display:block;background:#25D366;color:#fff;text-align:center;padding:13px;border-radius:12px;font-weight:900;margin-top:15px">واتساب مباشر - 0781094619 💬</a><a href="tel:0781094619" style="display:block;background:#fff;color:#111;text-align:center;padding:13px;border-radius:12px;font-weight:900;margin-top:10px">اتصل فينا 📞 0781094619</a></div>
+    <div class="info"><h3>📍 معلومات المطعم</h3><p>📍 الموقع: اضغط الزر تحت للوصول<br>⏰ الدوام: كل يوم من 11 صباحاً لـ 12 ليلاً<br>📞 تلفون: 0781094619<br>🍽️ مطعم: وجبات، برجر، بيتزا، سندويشات<br>☕ كافيه: قهوة مختصة ومشروبات ساخنة وباردة<br>🏞️ الإطلالة: مباشرة على السد والوادي<br>🅿️ مواقف: مجانية</p><a href="https://wa.me/962781094619" style="display:block;background:#25D366;color:#fff;text-align:center;padding:13px;border-radius:12px;font-weight:900;margin-top:15px">واتساب مباشر 💬</a><a href="https://maps.app.goo.gl/8aJ1jp8BGCUGana3A?g_st=ac" style="display:block;background:#fff;color:#111;text-align:center;padding:13px;border-radius:12px;font-weight:900;margin-top:10px">📍 افتح الموقع على الخريطة - وصلني للمطعم</a><a href="tel:0781094619" style="display:block;background:var(--gold);color:#111;text-align:center;padding:13px;border-radius:12px;font-weight:900;margin-top:10px">اتصل فينا 📞 0781094619</a></div>
   </div>
 </section>
 
-<footer><div class="logo" style="color:#fff">غصن <b style="color:var(--gold)">الندى</b> 🌿</div><p style="margin:12px 0">مطعم غصن الندى - أكل طيب وإطلالة على السد ما بتنتسى</p><p>📞 0781094619</p></footer>
+<footer><div class="logo" style="color:#fff">غصن <b style="color:var(--gold)">الندى</b> 🌿</div><p style="margin:12px 0">غصن الندى - مطعم وكافيه - أكل طيب وإطلالة على السد</p><p>📞 0781094619 | 📍 <a href="https://maps.app.goo.gl/8aJ1jp8BGCUGana3A?g_st=ac">موقعنا على الخريطة</a></p></footer>
 <a class="float-wa" href="https://wa.me/962781094619">💬</a>
 <script>
-const menus={mashawi:[{n:"مشاوي مشكلة غصن الندى",d:"كباب، شقف، ريش، جوانح",p:"12.00 د.أ"},{n:"ريش غنم",d:"ريش بلدي متبلة 24 ساعة",p:"14.00 د.أ"},{n:"كباب حلبي",d:"كباب مع فستق حلبي",p:"9.00 د.أ"},{n:"جوانح مشوية",d:"جوانح بصوص الباربكيو",p:"7.00 د.أ"}],main:[{n:"مندي لحم",d:"لحم بلدي مع رز مندي",p:"11.00 د.أ"},{n:"صينية غصن الندى",d:"صينية مشكلة تكفي 4 أشخاص",p:"28.00 د.أ"},{n:"ستيك لحم",d:"ستيك مع صوص الفطر",p:"15.00 د.أ"},{n:"باستا ألفريدو",d:"باستا كريمية مع دجاج",p:"8.00 د.أ"}],sweets:[{n:"كنافة نابلسية",d:"كنافة ناعمة مع جبنة وقشطة",p:"4.50 د.أ"},{n:"أم علي",d:"أم علي بالحليب والمكسرات",p:"4.00 د.أ"},{n:"تشيز كيك",d:"تشيز كيك بالتوت واللوتس",p:"5.00 د.أ"},{n:"عصملية",d:"عصملية بالقشطة والفستق",p:"4.00 د.أ"}],drinks:[{n:"عصير برتقال فريش",d:"برتقال طازج",p:"3.00 د.أ"},{n:"موهيتو كلاسيك",d:"ليمون، نعنع، صودا",p:"3.50 د.أ"},{n:"كوكتيل غصن الندى",d:"خلطة الفواكه السرية",p:"4.50 د.أ"},{n:"قهوة تركية",d:"قهوة على أصولها",p:"2.00 د.أ"}]};
-function showMenu(key,btn){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));if(btn)btn.classList.add('active');document.getElementById('menuGrid').innerHTML=menus[key].map(m=>`<div class="dish"><div><h3>${m.n}</h3><p>${m.d}</p></div><div class="price">${m.p}</div></div>`).join('');}
-showMenu('mashawi');
+const menus={
+main:[
+{n:"لحمة عجل مشوية مع رز وخضار",d:"طبق رئيسي",p:"8.00"},
+{n:"لحمة عجل مع صوص المشروم",d:"مع رز وخضار",p:"8.00"},
+{n:"فاهيتا",d:"دجاج / لحم",p:"8.00"},
+{n:"شنيتسل",d:"",p:"7.00"},
+{n:"شنيتسل محشي جبنة",d:"",p:"8.00"},
+{n:"شاورما",d:"صحن شاورما",p:"7.00"},
+{n:"شاورما عربية",d:"",p:"8.00"},
+{n:"كوردون بلو",d:"",p:"9.00"},
+{n:"كريسبي",d:"",p:"8.00"},
+{n:"كريسبي محشي جبنة",d:"",p:"9.00"},
+{n:"بروستد",d:"",p:"7.00"},
+{n:"بروستد حار",d:"",p:"8.00"},
+{n:"روست بيف",d:"",p:"8.00"},
+{n:"دجاج محشي",d:"",p:"8.00"},
+{n:"دجاج محشي جبنة",d:"",p:"9.00"},
+{n:"دجاج على الفحم",d:"",p:"9.00"},
+{n:"ستيك",d:"",p:"12.00"},
+{n:"ستيك مع صوص مشروم",d:"",p:"13.00"},
+{n:"ميكس جريل",d:"مشاوي مشكلة",p:"10.00"},
+{n:"كباب حلبي",d:"",p:"9.00"},
+{n:"شيش طاووق",d:"",p:"8.00"},
+{n:"جوانح مشوية",d:"",p:"8.00"}
+],
+burger:[
+{n:"كلاسيك برجر",d:"لحم، خس، بندورة، صوص",p:"4.50"},
+{n:"تشيز برجر",d:"",p:"5.00"},
+{n:"دبل برجر",d:"قطعتين لحم",p:"6.50"},
+{n:"زنجر برجر",d:"دجاج مقرمش حار",p:"5.00"},
+{n:"كرسبي برجر",d:"",p:"5.00"},
+{n:"برجر غصن الندى الخاص",d:"خلطتنا الخاصة",p:"6.00"},
+{n:"مكسيكان برجر",d:"صوص مكسيكي حار",p:"5.50"},
+{n:"باربكيو برجر",d:"صوص باربكيو",p:"5.50"}
+],
+pizza:[
+{n:"مارغريتا",d:"جبنة وبندورة",p:"5.00"},
+{n:"خضار",d:"",p:"6.00"},
+{n:"دجاج",d:"",p:"7.00"},
+{n:"بيبروني",d:"",p:"7.00"},
+{n:"مشكلة",d:"",p:"7.50"},
+{n:"غصن الندى الخاصة",d:"",p:"8.00"}
+],
+sand:[
+{n:"سندويشة شاورما",d:"",p:"3.00"},
+{n:"سندويشة شيش طاووق",d:"",p:"3.50"},
+{n:"سندويشة كريسبي",d:"",p:"3.50"},
+{n:"سندويشة زنجر",d:"",p:"3.50"},
+{n:"كلوب ساندويش",d:"",p:"4.00"},
+{n:"سندويشة جبنة",d:"",p:"2.50"},
+{n:"سندويشة لبنة",d:"",p:"2.50"},
+{n:"سندويشة ميكس",d:"",p:"4.00"}
+],
+hot:[
+{n:"اسبريسو",d:"",p:"2.00"},
+{n:"اسبريسو دبل",d:"",p:"2.50"},
+{n:"ماكياتو",d:"",p:"2.50"},
+{n:"كابتشينو",d:"",p:"3.00"},
+{n:"كافيه لاتيه",d:"",p:"3.00"},
+{n:"موكا",d:"",p:"3.50"},
+{n:"قهوة تركية",d:"",p:"2.00"},
+{n:"قهوة عربية",d:"دلة",p:"4.00"},
+{n:"شاي",d:"",p:"1.50"},
+{n:"شاي أخضر / أعشاب",d:"",p:"2.00"},
+{n:"هوت شوكلت",d:"",p:"3.00"},
+{n:"نسكافيه",d:"",p:"2.50"},
+{n:"سحلب",d:"",p:"3.00"},
+{n:"حليب ساخن بالعسل",d:"",p:"2.50"}
+],
+cold:[
+{n:"موهيتو كلاسيك",d:"",p:"3.50"},
+{n:"موهيتو بلو",d:"",p:"4.00"},
+{n:"آيس لاتيه",d:"",p:"3.50"},
+{n:"آيس موكا",d:"",p:"4.00"},
+{n:"آيس كوفي",d:"",p:"3.00"},
+{n:"ميلك شيك شوكولاتة",d:"",p:"4.00"},
+{n:"ميلك شيك فانيلا",d:"",p:"4.00"},
+{n:"ميلك شيك أوريو",d:"",p:"4.50"},
+{n:"كوكتيل غصن الندى",d:"خلطة الفواكه الخاصة",p:"4.50"},
+{n:"كوكتيل طبقات",d:"",p:"4.50"},
+{n:"سفن أب / بيبسي / ميرندا",d:"",p:"1.50"},
+{n:"مياه معدنية",d:"",p:"1.00"},
+{n:"عصير علب",d:"",p:"2.00"}
+],
+juice:[
+{n:"عصير برتقال فريش",d:"",p:"3.00"},
+{n:"عصير ليمون ونعنع",d:"",p:"3.00"},
+{n:"عصير جزر",d:"",p:"3.00"},
+{n:"عصير تفاح",d:"",p:"3.50"},
+{n:"عصير مانجو",d:"",p:"3.50"},
+{n:"عصير أفوكادو",d:"",p:"4.00"},
+{n:"عصير رمان",d:"",p:"4.00"},
+{n:"عصير مشكل",d:"",p:"4.00"}
+]
+};
+function showMenu(key,btn){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));if(btn)btn.classList.add('active');document.getElementById('menuGrid').innerHTML=menus[key].map(m=>`<div class="dish"><div><h3>${m.n}</h3><p>${m.d}</p></div><div class="price">${m.p} د.أ</div></div>`).join('');}
+showMenu('main');
 function bookNow(e){e.preventDefault();const msg=`مرحبا غصن الندى 🌿%0Aبدي احجز طاولة:%0Aالاسم: ${document.getElementById('name').value}%0Aالتلفون: ${document.getElementById('phone').value}%0Aالتاريخ: ${document.getElementById('date').value}%0Aالساعة: ${document.getElementById('time').value}%0Aالعدد: ${document.getElementById('persons').value}%0Aالمكان: ${document.getElementById('place').value}%0Aملاحظات: ${document.getElementById('note').value}`;window.open(`https://wa.me/962781094619?text=${msg}`,'_blank');}
 </script>
 </body>
-    </html>
+                                                                                  </html>
