@@ -3,64 +3,87 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GHOSN ZOMBIE SURVIVAL - Monetag + Evadav</title>
-<!-- Monetag Push - Register sw.js - Zone 12300708 -->
-<script>
-if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(){})}
-</script>
+<title>GHOSN ZOMBIE HORROR - 5 Waves - Scary</title>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(){})}</script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#0a0a0a;color:#fff;overflow:hidden;touch-action:none}
+body{background:#000;color:#fff;overflow:hidden;touch-action:none}
 canvas{position:fixed;inset:0;width:100%;height:100%}
-#menu{position:fixed;inset:0;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.92)),url('https://images.unsplash.com/photo-1509557965875-b88c97052f0e?w=1200');background-size:cover;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:999;padding:20px}
-#menu h1{font-size:58px;color:#ff2222;letter-spacing:3px}
-#menu h2{color:#00ff66;font-size:18px}
+#menu{position:fixed;inset:0;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.95)),url('https://images.unsplash.com/photo-1509557965875-b88c97052f0e?w=1200');background-size:cover;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:999;padding:20px}
+#menu h1{font-size:64px;color:#ff0000;letter-spacing:3px;text-shadow:0 0 20px #ff0000}
+#menu h2{color:#ff6666;font-size:18px}
 #menu p{color:#ccc;margin:12px 0;line-height:1.7}
-#playBtn{width:90%;max-width:320px;padding:18px;background:#ff2222;border:none;border-radius:12px;font-size:22px;font-weight:900;color:#fff}
-#soundBox{background:rgba(0,0,0,.6);padding:12px;border-radius:12px;margin-top:12px;width:90%;max-width:320px;text-align:left}
+#playBtn{width:90%;max-width:320px;padding:18px;background:#aa0000;border:none;border-radius:12px;font-size:22px;font-weight:900;color:#fff;box-shadow:0 0 20px #ff0000}
+#soundBox{background:rgba(0,0,0,.7);padding:12px;border-radius:12px;margin-top:12px;width:90%;max-width:320px;text-align:left;border:1px solid #333}
 #soundBox label{font-size:13px;display:block;margin:6px 0 2px}
 #soundBox input{width:100%}
 #hud{position:fixed;top:0;left:0;right:0;padding:10px;display:flex;justify-content:space-between;z-index:50;display:none;pointer-events:none}
-.hud{background:rgba(0,0,0,.7);padding:8px 12px;border-radius:10px;font-size:14px}
+.hud{background:rgba(0,0,0,.75);padding:8px 12px;border-radius:10px;font-size:14px;border:1px solid #333}
 #hpBar{width:120px;height:10px;background:#333;border-radius:5px;overflow:hidden;margin-top:4px}
 #hpFill{height:100%;background:#ff2222;width:100%}
-#joy{position:fixed;bottom:90px;left:18px;width:118px;height:118px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.4);border-radius:50%;display:none;z-index:60}
+#joy{position:fixed;bottom:90px;left:18px;width:118px;height:118px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.35);border-radius:50%;display:none;z-index:60}
 #knob{position:absolute;top:34px;left:34px;width:50px;height:50px;background:#fff;border-radius:50%}
-#fireBtn{position:fixed;bottom:95px;right:18px;width:95px;height:95px;background:rgba(220,0,0,.85);border:3px solid #fff;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:32px;z-index:60}
+#fireBtn{position:fixed;bottom:95px;right:18px;width:95px;height:95px;background:rgba(180,0,0,.9);border:3px solid #fff;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:32px;z-index:60}
 #healBtn{position:fixed;bottom:205px;right:22px;width:58px;height:58px;background:#fff;border:2px solid #f00;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:22px;z-index:60}
-#msg{position:fixed;top:38%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.85);padding:12px 20px;border-radius:12px;font-weight:900;display:none;z-index:80;white-space:nowrap}
+#msg{position:fixed;top:38%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.9);padding:12px 20px;border-radius:12px;font-weight:900;display:none;z-index:80;white-space:nowrap;border:1px solid #ff0000}
 #sing{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:rgba(255,0,255,.8);padding:8px 16px;border-radius:20px;display:none;z-index:80;font-weight:900}
+#jumpscare{position:fixed;inset:0;background:#000;display:none;align-items:center;justify-content:center;z-index:9999;font-size:180px}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:40;background:radial-gradient(circle,transparent 35%,rgba(0,0,0,.95) 75%);display:none}
+#bloodScreen{position:fixed;inset:0;pointer-events:none;z-index:45;background:radial-gradient(circle,transparent 30%,rgba(180,0,0,.6) 100%);display:none}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
-<audio id="music" loop preload="auto"><source src="https://cdn.pixabay.com/audio/2022/10/25/audio_1e3a5f8c2e.mp3" type="audio/mpeg"></audio>
-<div id="menu"><h1>ZOMBIE</h1><h2>GHOSN SURVIVAL - 5 ROUNDS</h2><p>5 Waves Only - Survive All 5 To Win!<br>Kill Zombies - Collect Medkits - Survive</p><button id="playBtn" onclick="startGame()">PLAY - SURVIVE</button>
-<div id="soundBox"><label>Music Volume - اغنية حماسية</label><input type="range" id="musicVol" min="0" max="100" value="60" oninput="setMusicVol(this.value)"><label>Game Sound Volume - صوت اللعبة</label><input type="range" id="sfxVol" min="0" max="100" value="80" oninput="setSfxVol(this.value)"><label style="font-size:11px;color:#aaa">Music: Epic Battle - SFX: Gun / Zombie / Heal</label></div>
-<p style="font-size:11px;color:#888">Monetag + Evadav Ads ON - Support Us</p></div>
-<div id="hud"><div class="hud">KILLS: <span id="kills">0</span> | WAVE: <span id="wave">1</span> / 5<br>Zombies: <span id="zcount">5</span></div><div class="hud">HP: <span id="hpTxt">100</span><div id="hpBar"><div id="hpFill"></div></div>AMMO: <span id="ammo">30</span> | MEDKIT: <span id="meds">2</span></div></div>
-<div id="msg"></div><div id="sing">Player is Singing - Enjoying!</div>
+<div id="vignette"></div><div id="bloodScreen"></div>
+<div id="jumpscare">🧟‍♂️</div>
+<div id="menu"><h1>ZOMBIE HORROR</h1><h2>GHOSN - DO NOT PLAY ALONE AT NIGHT</h2><p>5 Waves - Blood Moon - Fog - Scary Zombies<br>Flashlight ON - Survive The Night</p><button id="playBtn" onclick="startGame()">ENTER THE NIGHTMARE</button>
+<div id="soundBox"><label>Horror Music Volume - موسيقى رعب</label><input type="range" min="0" max="100" value="70" oninput="setMusicVol(this.value)"><label>Game Sound Volume - صوت اللعبة</label><input type="range" min="0" max="100" value="85" oninput="setSfxVol(this.value)"><label style="font-size:11px;color:#aaa">Music: Horror Drone + Heartbeat - Use Headphones!</label></div>
+<p style="font-size:11px;color:#888">Monetag + Evadav Ads ON - Zone 12207679</p></div>
+<div id="hud"><div class="hud">KILLS: <span id="kills">0</span> | WAVE: <span id="wave">1</span> / 5<br>Zombies: <span id="zcount">0</span></div><div class="hud">HP: <span id="hpTxt">100</span><div id="hpBar"><div id="hpFill"></div></div>AMMO: <span id="ammo">30</span> | MEDKIT: <span id="meds">2</span></div></div>
+<div id="msg"></div><div id="sing"></div>
 <div id="joy"><div id="knob"></div></div><div id="fireBtn">🔫</div><div id="healBtn">💉</div>
 <script>
-var audioCtx=null,sfxVolume=0.8,musicVolume=0.6;
+// ===== HORROR MUSIC ENGINE - WORKS WITHOUT INTERNET - ALWAYS ON =====
+var audioCtx=null,sfxVolume=0.85,musicVolume=0.7,musicOn=false,horrorTimer=null;
 function initAudio(){if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)()}if(audioCtx.state=='suspended')audioCtx.resume()}
-function setMusicVol(v){musicVolume=v/100;var m=document.getElementById('music');m.volume=musicVolume}
+function setMusicVol(v){musicVolume=v/100}
 function setSfxVol(v){sfxVolume=v/100}
 function playNoise(dur,freq,vol){if(!audioCtx)return;var len=audioCtx.sampleRate*dur;var buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate);var d=buf.getChannelData(0);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);var src=audioCtx.createBufferSource();src.buffer=buf;var f=audioCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=freq;var g=audioCtx.createGain();g.gain.value=vol*sfxVolume;src.connect(f);f.connect(g);g.connect(audioCtx.destination);src.start()}
-function playTone(freq,dur,vol,type){if(!audioCtx)return;var o=audioCtx.createOscillator();o.type=type||'sine';o.frequency.value=freq;var g=audioCtx.createGain();g.gain.setValueAtTime(vol*sfxVolume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.01,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}
-function sShoot(){playNoise(0.15,2000,0.6);playTone(120,0.08,0.3,'square')}
-function sZombie(){playTone(80,0.4,0.2,'sawtooth')}
+function playTone(freq,dur,vol,type,slide){if(!audioCtx)return;var o=audioCtx.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(freq,audioCtx.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(slide,audioCtx.currentTime+dur);var g=audioCtx.createGain();g.gain.setValueAtTime(vol*sfxVolume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.01,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}
+function sShoot(){playNoise(0.18,1800,0.7);playTone(100,0.1,0.4,'square')}
+function sZombie(){playTone(70,0.8,0.3,'sawtooth',40);setTimeout(function(){playTone(90,0.6,0.25,'sawtooth',50)},200)}
+function sScream(){playTone(800,0.5,0.4,'sawtooth',300);playTone(1200,0.4,0.3,'sine',400)}
 function sHeal(){playTone(400,0.3,0.3,'sine');setTimeout(function(){playTone(600,0.3,0.3,'sine')},200)}
-function sKill(){playTone(500,0.15,0.4,'square');setTimeout(function(){playTone(800,0.2,0.4,'square')},100)}
-function sHurt(){playTone(150,0.3,0.5,'sawtooth')}
-function sWin(){playTone(500,0.3,0.5,'square');setTimeout(function(){playTone(700,0.3,0.5,'square')},200);setTimeout(function(){playTone(900,0.4,0.5,'square')},400)}
+function sKill(){playTone(400,0.15,0.4,'square');setTimeout(function(){playTone(700,0.2,0.4,'square')},100)}
+function sHurt(){playTone(120,0.4,0.6,'sawtooth',60)}
+function sThunder(){playNoise(1.2,300,0.6)}
+function sHeartbeat(){playTone(55,0.15,0.8,'sine');setTimeout(function(){playTone(50,0.15,0.7,'sine')},250)}
+function startHorrorMusic(){
+if(musicOn)return;musicOn=true;
+function drone(){
+if(!musicOn)return;
+var notes=[55,58.27,61.74,65.41,49,52];
+var n=notes[Math.floor(Math.random()*notes.length)];
+playTone(n,2.5,0.12*musicVolume*2,'sine');
+playTone(n*1.01,2.5,0.08*musicVolume*2,'sine');
+if(Math.random()<0.4)playTone(n*2,1.2,0.06,'triangle');
+setTimeout(drone,1800+Math.random()*1500);
+}
+drone();
+// Heartbeat when low HP
+setInterval(function(){if(started&&hp<35)sHeartbeat()},900);
+// Random whisper / thunder
+setInterval(function(){if(!started)return;if(Math.random()<0.3)sThunder();if(Math.random()<0.4)playTone(300+Math.random()*400,0.8,0.08,'sine',150)},5000);
+}
 var canvas=document.getElementById('game'),ctx=canvas.getContext('2d');canvas.width=innerWidth;canvas.height=innerHeight;
-var started=false,px=1000,py=1000,hp=100,kills=0,wave=1,ammo=30,meds=2,keys={},joyX=0,joyY=0,shoot=false,mx=innerWidth/2,my=innerHeight/2;
-var zombies=[],bullets=[],medkits=[],blood=[],particles=[];
-function showMsg(t){var m=document.getElementById('msg');m.textContent=t;m.style.display='block';setTimeout(function(){m.style.display='none'},2500)}
-function startGame(){initAudio();document.getElementById('menu').style.display='none';document.getElementById('hud').style.display='flex';document.getElementById('joy').style.display='block';document.getElementById('fireBtn').style.display='flex';document.getElementById('healBtn').style.display='flex';started=true;var mu=document.getElementById('music');mu.volume=musicVolume;mu.play().catch(function(){});spawnWave();showMsg('WAVE 1 / 5 - Zombies Coming!')}
-function spawnWave(){if(wave>5){sWin();alert('YOU SURVIVED ALL 5 WAVES! YOU WIN! Kills: '+kills);location.reload();return}var n=4+wave*2;for(var i=0;i<n;i++){var a=Math.random()*6.28,d=600+Math.random()*400;zombies.push({x:px+Math.cos(a)*d,y:py+Math.sin(a)*d,hp:50+wave*20,speed:1+wave*0.15,hit:0,walk:Math.random()*6.28,scale:0.9+Math.random()*0.3})}document.getElementById('zcount').textContent=zombies.length;if(wave>1)sZombie()}
-function updateHUD(){document.getElementById('kills').textContent=kills;document.getElementById('wave').textContent=wave;document.getElementById('zcount').textContent=zombies.length;document.getElementById('hpTxt').textContent=Math.floor(hp);document.getElementById('hpFill').style.width=hp+'%';document.getElementById('ammo').textContent=ammo;document.getElementById('meds').textContent=meds}
+var started=false,px=1000,py=1000,hp=100,kills=0,wave=1,ammo=30,meds=2,keys={},joyX=0,joyY=0,shoot=false,mx=innerWidth/2,my=innerHeight/2,shake=0,flicker=0;
+var zombies=[],bullets=[],medkits=[],blood=[],particles=[],trees=[],bloodPools=[];
+for(var i=0;i<40;i++)trees.push({x:Math.random()*2000,y:Math.random()*2000,s:0.8+Math.random()*0.8});
+for(var i=0;i<15;i++)bloodPools.push({x:Math.random()*2000,y:Math.random()*2000,r:15+Math.random()*30});
+function showMsg(t){var m=document.getElementById('msg');m.textContent=t;m.style.display='block';setTimeout(function(){m.style.display='none'},2800)}
+function startGame(){initAudio();startHorrorMusic();document.getElementById('menu').style.display='none';document.getElementById('hud').style.display='flex';document.getElementById('joy').style.display='block';document.getElementById('fireBtn').style.display='flex';document.getElementById('healBtn').style.display='flex';document.getElementById('vignette').style.display='block';started=true;spawnWave();showMsg('WAVE 1 / 5 - They Are Coming...');sThunder()}
+function spawnWave(){if(wave>5){playTone(500,0.3,0.5,'square');setTimeout(function(){playTone(700,0.3,0.5,'square')},200);setTimeout(function(){playTone(900,0.4,0.5,'square')},400);alert('YOU SURVIVED THE NIGHT! YOU WIN! Kills: '+kills);location.reload();return}var n=4+wave*2;for(var i=0;i<n;i++){var a=Math.random()*6.28,d=650+Math.random()*350;var isBoss=(wave==5&&i==0);zombies.push({x:px+Math.cos(a)*d,y:py+Math.sin(a)*d,hp:isBoss?400:(50+wave*25),speed:isBoss?1.2:1+wave*0.15,hit:0,walk:Math.random()*6.28,scale:isBoss?2.2:0.9+Math.random()*0.3,boss:isBoss})}document.getElementById('zcount').textContent=zombies.length;if(wave>1){sZombie();showMsg('WAVE '+wave+' - Darker...')}if(wave>=4)document.getElementById('vignette').style.background='radial-gradient(circle,transparent 20%,rgba(0,0,0,.98) 65%)'}
+function updateHUD(){document.getElementById('kills').textContent=kills;document.getElementById('wave').textContent=wave;document.getElementById('zcount').textContent=zombies.length;document.getElementById('hpTxt').textContent=Math.floor(hp);document.getElementById('hpFill').style.width=hp+'%';document.getElementById('ammo').textContent=ammo;document.getElementById('meds').textContent=meds;document.getElementById('bloodScreen').style.display=hp<40?'block':'none'}
 addEventListener('keydown',function(e){keys[e.key.toLowerCase()]=true;if(e.key=='r'){ammo=30;showMsg('Reloaded!')}});
 addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false});
 addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY});
@@ -71,59 +94,85 @@ joyEl.addEventListener('touchend',function(){joyX=0;joyY=0;knob.style.left='34px
 document.getElementById('fireBtn').addEventListener('touchstart',function(e){e.preventDefault();initAudio();shoot=true},{passive:false});
 document.getElementById('fireBtn').addEventListener('touchend',function(){shoot=false});
 document.getElementById('healBtn').addEventListener('touchstart',function(e){e.preventDefault();if(meds>0&&hp<100){meds--;hp=Math.min(100,hp+50);sHeal();showMsg('Healed +50');updateHUD()}},{passive:false});
-var lastShot=0;
+var lastShot=0,lastScream=0;
+function doJumpscare(){
+var j=document.getElementById('jumpscare');j.style.display='flex';sScream();shake=15;setTimeout(function(){j.style.display='none'},600);
+}
 function drawZombie(z){
-ctx.save();ctx.translate(z.x,z.y);ctx.scale(z.scale,z.scale);var ang=Math.atan2(py-z.y,px-z.x);ctx.rotate(ang);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(0,0,20,12,0,0,6.28);ctx.fill();
-var swing=Math.sin(Date.now()/200+z.walk)*4;
-ctx.fillStyle='#4a8a4a';ctx.fillRect(8,-18+swing,22,8);ctx.fillRect(8,10+swing,22,8);
-ctx.fillStyle=z.hit>0?'#ff4444':'#2a6a2a';ctx.beginPath();ctx.ellipse(0,0,18,14,0,0,6.28);ctx.fill();
-ctx.fillStyle='#1a4a1a';ctx.fillRect(-8,-10,10,20);
-ctx.fillStyle='#5a9a5a';ctx.beginPath();ctx.arc(16,0,11,0,6.28);ctx.fill();
-ctx.fillStyle='#ff0000';ctx.beginPath();ctx.arc(14,-4,2.5,0,6.28);ctx.fill();ctx.beginPath();ctx.arc(14,4,2.5,0,6.28);ctx.fill();
-ctx.fillStyle='#000';ctx.beginPath();ctx.arc(20,-3,1.5,0,6.28);ctx.fill();ctx.beginPath();ctx.arc(20,3,1.5,0,6.28);ctx.fill();
-ctx.fillStyle='#aa0000';ctx.fillRect(10,-8,2,6);
+ctx.save();ctx.translate(z.x,z.y);ctx.scale(z.scale,z.scale);var ang=Math.atan2(py-z.y,px-z.x);ctx.rotate(ang);
+ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(0,0,20,12,0,0,6.28);ctx.fill();
+var swing=Math.sin(Date.now()/180+z.walk)*5;
+// Arms - torn
+ctx.fillStyle=z.boss?'#8a2222':'#3a6a3a';ctx.fillRect(8,-20+swing,24,7);ctx.fillRect(8,12+swing,24,7);
+ctx.fillStyle='#ff0000';ctx.fillRect(28,-20+swing,3,7);ctx.fillRect(28,12+swing,3,7);
+// Body - rotten
+ctx.fillStyle=z.hit>0?'#ff4444':(z.boss?'#6a1111':'#2a5a2a');ctx.beginPath();ctx.ellipse(0,0,18,14,0,0,6.28);ctx.fill();
+ctx.fillStyle='#111';ctx.fillRect(-8,-10,12,20);ctx.fillStyle='#aa0000';ctx.fillRect(-4,-6,3,12);
+// Head - scary
+ctx.fillStyle=z.boss?'#7a1a1a':'#4a7a4a';ctx.beginPath();ctx.arc(17,0,12,0,6.28);ctx.fill();
+// Glowing eyes - horror
+ctx.fillStyle='#ff0000';ctx.shadowColor='#ff0000';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(21,-4,3,0,6.28);ctx.fill();ctx.beginPath();ctx.arc(21,4,3,0,6.28);ctx.fill();ctx.shadowBlur=0;
+// Mouth - dark
+ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(23,0,3,5,0,0,6.28);ctx.fill();
+// Blood drip
+ctx.fillStyle='#aa0000';ctx.fillRect(10,-9,2,8);
+if(z.boss){ctx.fillStyle='#fff';ctx.font='bold 12px Arial';ctx.fillText('BOSS',-10,-22)}
 ctx.restore();
 }
 function drawPlayer(pa){
 ctx.save();ctx.translate(px,py);ctx.rotate(pa);
-ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(0,0,20,12,0,0,6.28);ctx.fill();
+ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(0,0,20,12,0,0,6.28);ctx.fill();
+// Flashlight cone
+var grd=ctx.createRadialGradient(0,0,10,0,0,220);grd.addColorStop(0,'rgba(255,255,200,.35)');grd.addColorStop(1,'rgba(255,255,200,0)');ctx.fillStyle=grd;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(220,-90);ctx.lineTo(220,90);ctx.closePath();ctx.fill();
 ctx.fillStyle='#222';ctx.fillRect(-8,-10,16,6);ctx.fillRect(-8,4,16,6);
-ctx.fillStyle='#0066ff';ctx.beginPath();ctx.ellipse(0,0,16,13,0,0,6.28);ctx.fill();
-ctx.fillStyle='#0044aa';ctx.fillRect(-4,-8,8,16);
+ctx.fillStyle='#1a3a6a';ctx.beginPath();ctx.ellipse(0,0,16,13,0,0,6.28);ctx.fill();
 ctx.fillStyle='#ffcc99';ctx.beginPath();ctx.arc(14,0,11,0,6.28);ctx.fill();
-ctx.fillStyle='#333';ctx.beginPath();ctx.arc(14,0,11,0,3.14);ctx.fill();
-ctx.fillStyle='#111';ctx.fillRect(12,-3,26,6);ctx.fillStyle='#444';ctx.fillRect(30,-2,8,4);
+ctx.fillStyle='#111';ctx.beginPath();ctx.arc(14,0,11,0,3.14);ctx.fill();
+ctx.fillStyle='#111';ctx.fillRect(12,-3,28,6);
 ctx.restore();
 }
 function loop(){
 if(started){
-var sp=4.2,dx=0,dy=0;if(keys['w'])dy-=sp;if(keys['s'])dy+=sp;if(keys['a'])dx-=sp;if(keys['d'])dx+=sp;dx+=joyX*sp;dy+=joyY*sp;px+=dx;py+=dy;px=Math.max(20,Math.min(1980,px));py=Math.max(20,Math.min(1980,py));
+var sp=4.4,dx=0,dy=0;if(keys['w'])dy-=sp;if(keys['s'])dy+=sp;if(keys['a'])dx-=sp;if(keys['d'])dx+=sp;dx+=joyX*sp;dy+=joyY*sp;px+=dx;py+=dy;px=Math.max(20,Math.min(1980,px));py=Math.max(20,Math.min(1980,py));
 var pa=Math.atan2(my-canvas.height/2,mx-canvas.width/2);
-if(shoot&&Date.now()-lastShot>140&&ammo>0){lastShot=Date.now();ammo--;sShoot();bullets.push({x:px+Math.cos(pa)*30,y:py+Math.sin(pa)*30,a:pa});if(ammo==0){setTimeout(function(){ammo=30;showMsg('Auto Reload!')},800)}}
-for(var i=bullets.length-1;i>=0;i--){var b=bullets[i];b.x+=Math.cos(b.a)*14;b.y+=Math.sin(b.a)*14;for(var j=zombies.length-1;j>=0;j--){var z=zombies[j];if(Math.hypot(z.x-b.x,z.y-b.y)<28){z.hp-=34;z.hit=5;blood.push({x:b.x,y:b.y,life:12});particles.push({x:b.x,y:b.y,life:8});bullets.splice(i,1);if(z.hp<=0){zombies.splice(j,1);kills++;sKill();if(kills%10==0){document.getElementById('sing').style.display='block';document.getElementById('sing').textContent='Player is Singing - '+kills+' Kills! Enjoying!';var mu=document.getElementById('music');mu.volume=Math.min(1,musicVolume+0.2);setTimeout(function(){document.getElementById('sing').style.display='none'},3000)}if(Math.random()<0.25){medkits.push({x:z.x,y:z.y})}if(zombies.length==0){wave++;if(wave<=5){showMsg('WAVE '+wave+' / 5 - More Zombies!');setTimeout(spawnWave,1500)}else{spawnWave()}}}break;}}}
-for(var z of zombies){var d=Math.hypot(px-z.x,py-z.y),a=Math.atan2(py-z.y,px-z.x);z.walk+=0.1;if(d>30){z.x+=Math.cos(a)*z.speed;z.y+=Math.sin(a)*z.speed}else if(Math.random()>0.96){hp-=5;sHurt();z.hit=5}if(z.hit>0)z.hit--}
+if(shoot&&Date.now()-lastShot>140&&ammo>0){lastShot=Date.now();ammo--;sShoot();bullets.push({x:px+Math.cos(pa)*30,y:py+Math.sin(pa)*30,a:pa});if(ammo==0){setTimeout(function(){ammo=30;showMsg('Reloaded!')},800)}}
+for(var i=bullets.length-1;i>=0;i--){var b=bullets[i];b.x+=Math.cos(b.a)*14;b.y+=Math.sin(b.a)*14;for(var j=zombies.length-1;j>=0;j--){var z=zombies[j];if(Math.hypot(z.x-b.x,z.y-b.y)<30*z.scale){z.hp-=34;z.hit=5;blood.push({x:b.x,y:b.y,life:14});particles.push({x:b.x,y:b.y,life:8});bullets.splice(i,1);if(z.hp<=0){zombies.splice(j,1);kills++;sKill();bloodPools.push({x:z.x,y:z.y,r:20+Math.random()*20});if(kills%10==0){var s=document.getElementById('sing');s.style.display='block';s.textContent='Player Singing - '+kills+' Kills! Still Alive!';setTimeout(function(){s.style.display='none'},3000)}if(Math.random()<0.28){medkits.push({x:z.x,y:z.y})}if(z.boss)showMsg('BOSS KILLED!');if(zombies.length==0){wave++;if(wave<=5){showMsg('WAVE '+wave+' / 5 - They Are Angrier!');setTimeout(spawnWave,1600)}else{spawnWave()}}}break;}}}
+for(var z of zombies){var d=Math.hypot(px-z.x,py-z.y),a=Math.atan2(py-z.y,px-z.x);z.walk+=0.12;if(d>32*z.scale){z.x+=Math.cos(a)*z.speed;z.y+=Math.sin(a)*z.speed}else if(Math.random()>0.96){hp-=6;sHurt();z.hit=5;shake=6;if(Date.now()-lastScream>3000){lastScream=Date.now();doJumpscare()}}if(z.hit>0)z.hit--;if(d<150&&Math.random()>0.995)sZombie()}
 for(var i=medkits.length-1;i>=0;i--){var mk=medkits[i];if(Math.hypot(mk.x-px,mk.y-py)<35){meds++;sHeal();medkits.splice(i,1);showMsg('Medkit +1')}}
-if(hp<=0){document.getElementById('music').pause();alert('You Died! Kills: '+kills+' - Wave: '+wave+' / 5');location.reload()}
+if(hp<=0){alert('You Died In The Night... Kills: '+kills+' Wave: '+wave);location.reload()}
+if(shake>0)shake--;
 updateHUD();
 }
-ctx.fillStyle='#0f1f0f';ctx.fillRect(0,0,canvas.width,canvas.height);
+ctx.fillStyle='#050805';ctx.fillRect(0,0,canvas.width,canvas.height);
 if(started){
-var camX=px-canvas.width/2,camY=py-canvas.height/2;ctx.save();ctx.translate(-camX,-camY);
-ctx.fillStyle='#1a2a1a';ctx.fillRect(0,0,2000,2000);
-ctx.strokeStyle='#222';ctx.lineWidth=1;for(var i=0;i<10;i++){ctx.beginPath();ctx.moveTo(i*200,0);ctx.lineTo(i*200,2000);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*200);ctx.lineTo(2000,i*200);ctx.stroke()}
-for(var b of blood){ctx.fillStyle='rgba(180,0,0,.7)';ctx.beginPath();ctx.arc(b.x,b.y,5,0,6.28);ctx.fill();b.life--;if(b.life<=0)blood.splice(blood.indexOf(b),1)}
+var shX=(Math.random()-0.5)*shake,shY=(Math.random()-0.5)*shake;
+var camX=px-canvas.width/2+shX,camY=py-canvas.height/2+shY;ctx.save();ctx.translate(-camX,-camY);
+// Ground - dark
+ctx.fillStyle='#0a140a';ctx.fillRect(0,0,2000,2000);
+// Blood pools
+for(var bp of bloodPools){ctx.fillStyle='rgba(120,0,0,.5)';ctx.beginPath();ctx.ellipse(bp.x,bp.y,bp.r,bp.r*0.6,0,0,6.28);ctx.fill()}
+// Grid faint
+ctx.strokeStyle='rgba(255,255,255,.04)';for(var i=0;i<10;i++){ctx.beginPath();ctx.moveTo(i*200,0);ctx.lineTo(i*200,2000);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*200);ctx.lineTo(2000,i*200);ctx.stroke()}
+// Dead trees - horror
+for(var t of trees){ctx.strokeStyle='#000';ctx.lineWidth=4*t.s;ctx.beginPath();ctx.moveTo(t.x,t.y);ctx.lineTo(t.x,t.y-40*t.s);ctx.stroke();ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(t.x,t.y-40*t.s);ctx.lineTo(t.x-15*t.s,t.y-60*t.s);ctx.stroke();ctx.beginPath();ctx.moveTo(t.x,t.y-40*t.s);ctx.lineTo(t.x+15*t.s,t.y-58*t.s);ctx.stroke()}
+// Blood moon - fixed to camera
+ctx.fillStyle='#aa0000';ctx.beginPath();ctx.arc(px-300,py-300,45,0,6.28);ctx.fill();ctx.fillStyle='rgba(255,0,0,.2)';ctx.beginPath();ctx.arc(px-300,py-300,65,0,6.28);ctx.fill();
+// Blood decals
+for(var b of blood){ctx.fillStyle='rgba(180,0,0,.8)';ctx.beginPath();ctx.arc(b.x,b.y,6,0,6.28);ctx.fill();b.life--;if(b.life<=0)blood.splice(blood.indexOf(b),1)}
 for(var mk of medkits){ctx.fillStyle='#fff';ctx.fillRect(mk.x-12,mk.y-12,24,24);ctx.fillStyle='#f00';ctx.fillRect(mk.x-3,mk.y-10,6,20);ctx.fillRect(mk.x-10,mk.y-3,20,6)}
 for(var z of zombies)drawZombie(z);
 var pa2=Math.atan2(my-canvas.height/2,mx-canvas.width/2);drawPlayer(pa2);
-for(var b of bullets){ctx.fillStyle='yellow';ctx.beginPath();ctx.arc(b.x,b.y,4,0,6.28);ctx.fill()}
+for(var b of bullets){ctx.fillStyle='#ffff00';ctx.shadowColor='#ffff00';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(b.x,b.y,4,0,6.28);ctx.fill();ctx.shadowBlur=0}
 for(var p of particles){ctx.fillStyle='orange';ctx.beginPath();ctx.arc(p.x,p.y,3,0,6.28);ctx.fill();p.life--}
+// Fog - horror
+ctx.fillStyle='rgba(200,200,200,.05)';for(var i=0;i<5;i++){var fx=px+Math.sin(Date.now()/2000+i)*300,fy=py+Math.cos(Date.now()/1800+i)*300;ctx.beginPath();ctx.ellipse(fx,fy,180,60,0,0,6.28);ctx.fill()}
 ctx.restore();
 }
 requestAnimationFrame(loop);
 }
 loop();
 </script>
-<!-- EVADAV ADS - Zone from Animals Game - Saved - After 60 seconds -->
+<!-- EVADAV ADS - Saved Zone 12207679 - From Animals Game -->
 <script>
 setTimeout(function(){var s1=document.createElement('script');s1.dataset.zone='12207679';s1.src='https://n6wxm.com/vignette.min.js';document.body.appendChild(s1);},60000);
 </script>
