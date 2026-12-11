@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GHOSN ZOMBIE SURVIVAL</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#0a0a0a;color:#fff;overflow:hidden;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#menu{position:fixed;inset:0;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.9)),url('https://images.unsplash.com/photo-1509557965875-b88c97052f0e?w=1200');background-size:cover;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:999;padding:20px}
+#menu h1{font-size:58px;color:#ff2222;letter-spacing:3px}
+#menu h2{color:#00ff66;font-size:18px;margin:5px}
+#menu p{color:#ccc;margin:12px 0;line-height:1.7}
+#playBtn{width:90%;max-width:320px;padding:18px;background:#ff2222;border:none;border-radius:12px;font-size:22px;font-weight:900;color:#fff}
+#hud{position:fixed;top:0;left:0;right:0;padding:10px;display:flex;justify-content:space-between;z-index:50;display:none;pointer-events:none}
+.hud{background:rgba(0,0,0,.7);padding:8px 12px;border-radius:10px;font-size:14px}
+#hpBar{width:120px;height:10px;background:#333;border-radius:5px;overflow:hidden;margin-top:4px}
+#hpFill{height:100%;background:#ff2222;width:100%}
+#joy{position:fixed;bottom:90px;left:18px;width:118px;height:118px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.4);border-radius:50%;display:none;z-index:60}
+#knob{position:absolute;top:34px;left:34px;width:50px;height:50px;background:#fff;border-radius:50%}
+#fireBtn{position:fixed;bottom:95px;right:18px;width:95px;height:95px;background:rgba(220,0,0,.85);border:3px solid #fff;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:32px;z-index:60}
+#healBtn{position:fixed;bottom:205px;right:22px;width:58px;height:58px;background:#fff;border:2px solid #f00;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:22px;z-index:60}
+#msg{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.85);padding:12px 20px;border-radius:12px;font-weight:900;display:none;z-index:80;white-space:nowrap}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="menu"><h1>ZOMBIE</h1><h2>GHOSN SURVIVAL</h2><p>Night - Zombies Everywhere<br>Survive as long as you can<br>Kill - Collect - Survive</p><button id="playBtn" onclick="startGame()">PLAY - SURVIVE</button><p style="font-size:12px;color:#888">Use Joystick to Move - Red Button to Shoot</p></div>
+<div id="hud"><div class="hud">KILLS: <span id="kills">0</span> | WAVE: <span id="wave">1</span><br>Zombies: <span id="zcount">5</span></div><div class="hud">HP: <span id="hpTxt">100</span><div id="hpBar"><div id="hpFill"></div></div>AMMO: <span id="ammo">30</span> | MEDKIT: <span id="meds">2</span></div></div>
+<div id="msg"></div>
+<div id="joy"><div id="knob"></div></div>
+<div id="fireBtn">🔫</div>
+<div id="healBtn">💉</div>
+<script>
+var canvas=document.getElementById('game'),ctx=canvas.getContext('2d');canvas.width=innerWidth;canvas.height=innerHeight;
+var started=false,px=1000,py=1000,hp=100,kills=0,wave=1,ammo=30,meds=2,keys={},joyX=0,joyY=0,shoot=false,mx=innerWidth/2,my=innerHeight/2;
+var zombies=[],bullets=[],medkits=[],blood=[];
+function showMsg(t){var m=document.getElementById('msg');m.textContent=t;m.style.display='block';setTimeout(function(){m.style.display='none'},2500)}
+function startGame(){document.getElementById('menu').style.display='none';document.getElementById('hud').style.display='flex';document.getElementById('joy').style.display='block';document.getElementById('fireBtn').style.display='flex';document.getElementById('healBtn').style.display='flex';started=true;spawnWave();showMsg('WAVE 1 - Zombies Coming!')}
+function spawnWave(){var n=4+wave*2;for(var i=0;i<n;i++){var a=Math.random()*6.28,d=600+Math.random()*400;zombies.push({x:px+Math.cos(a)*d,y:py+Math.sin(a)*d,hp:50+wave*20,speed:1+wave*0.15,hit:0})}document.getElementById('zcount').textContent=zombies.length}
+function updateHUD(){document.getElementById('kills').textContent=kills;document.getElementById('wave').textContent=wave;document.getElementById('zcount').textContent=zombies.length;document.getElementById('hpTxt').textContent=Math.floor(hp);document.getElementById('hpFill').style.width=hp+'%';document.getElementById('ammo').textContent=ammo;document.getElementById('meds').textContent=meds}
+addEventListener('keydown',function(e){keys[e.key.toLowerCase()]=true;if(e.key=='r'){ammo=30;showMsg('Reloaded!')}});
+addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false});
+addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY});
+addEventListener('mousedown',function(){if(started)shoot=true});addEventListener('mouseup',function(){shoot=false});
+var joyEl=document.getElementById('joy'),knob=document.getElementById('knob');
+joyEl.addEventListener('touchmove',function(e){e.preventDefault();var t=e.touches[0],r=joyEl.getBoundingClientRect();joyX=(t.clientX-(r.left+59))/59;joyY=(t.clientY-(r.top+59))/59;knob.style.left=(34+joyX*25)+'px';knob.style.top=(34+joyY*25)+'px'},{passive:false});
+joyEl.addEventListener('touchend',function(){joyX=0;joyY=0;knob.style.left='34px';knob.style.top='34px'});
+document.getElementById('fireBtn').addEventListener('touchstart',function(e){e.preventDefault();shoot=true},{passive:false});
+document.getElementById('fireBtn').addEventListener('touchend',function(){shoot=false});
+document.getElementById('healBtn').addEventListener('touchstart',function(e){e.preventDefault();if(meds>0&&hp<100){meds--;hp=Math.min(100,hp+50);showMsg('Healed +50');updateHUD()}},{passive:false});
+var lastShot=0;
+function loop(){
+if(started){
+var sp=4.2,dx=0,dy=0;if(keys['w'])dy-=sp;if(keys['s'])dy+=sp;if(keys['a'])dx-=sp;if(keys['d'])dx+=sp;dx+=joyX*sp;dy+=joyY*sp;px+=dx;py+=dy;px=Math.max(20,Math.min(1980,px));py=Math.max(20,Math.min(1980,py));
+var pa=Math.atan2(my-canvas.height/2,mx-canvas.width/2);
+if(shoot&&Date.now()-lastShot>140&&ammo>0){lastShot=Date.now();ammo--;bullets.push({x:px+Math.cos(pa)*25,y:py+Math.sin(pa)*25,a:pa});if(ammo==0){setTimeout(function(){ammo=30;showMsg('Auto Reload!')},800)}}
+for(var i=bullets.length-1;i>=0;i--){var b=bullets[i];b.x+=Math.cos(b.a)*14;b.y+=Math.sin(b.a)*14;for(var j=zombies.length-1;j>=0;j--){var z=zombies[j];if(Math.hypot(z.x-b.x,z.y-b.y)<28){z.hp-=34;z.hit=5;blood.push({x:b.x,y:b.y,life:10});bullets.splice(i,1);if(z.hp<=0){zombies.splice(j,1);kills++;if(Math.random()<0.2){medkits.push({x:z.x,y:z.y})}if(zombies.length==0){wave++;showMsg('WAVE '+wave+' - More Zombies!');setTimeout(spawnWave,1500)}}break;}}}
+for(var z of zombies){var d=Math.hypot(px-z.x,py-z.y),a=Math.atan2(py-z.y,px-z.x);if(d>28){z.x+=Math.cos(a)*z.speed;z.y+=Math.sin(a)*z.speed}else if(Math.random()>0.96){hp-=5;z.hit=5}if(z.hit>0)z.hit--}
+for(var i=medkits.length-1;i>=0;i--){var mk=medkits[i];if(Math.hypot(mk.x-px,mk.y-py)<35){meds++;medkits.splice(i,1);showMsg('Medkit +1')}}
+if(hp<=0){alert('You Died! Kills: '+kills+' - Wave: '+wave);location.reload()}
+updateHUD();
+}
+ctx.fillStyle='#1a2a1a';ctx.fillRect(0,0,canvas.width,canvas.height);
+if(started){
+var camX=px-canvas.width/2,camY=py-canvas.height/2;ctx.save();ctx.translate(-camX,-camY);
+ctx.fillStyle='#2a3a2a';ctx.fillRect(0,0,2000,2000);
+ctx.strokeStyle='#333';ctx.lineWidth=2;for(var i=0;i<10;i++){ctx.beginPath();ctx.moveTo(i*200,0);ctx.lineTo(i*200,2000);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*200);ctx.lineTo(2000,i*200);ctx.stroke()}
+for(var mk of medkits){ctx.font='28px Arial';ctx.fillText('💉',mk.x-14,mk.y+10)}
+for(var b of blood){ctx.fillStyle='red';ctx.beginPath();ctx.arc(b.x,b.y,4,0,6.28);ctx.fill();b.life--}
+for(var z of zombies){ctx.fillStyle=z.hit>0?'#ff4444':'#2a8a2a';ctx.beginPath();ctx.arc(z.x,z.y,18,0,6.28);ctx.fill();ctx.fillStyle='#000';ctx.beginPath();ctx.arc(z.x-6,z.y-4,4,0,6.28);ctx.fill();ctx.beginPath();ctx.arc(z.x+6,z.y-4,4,0,6.28);ctx.fill();ctx.fillStyle='#fff';ctx.font='12px Arial';ctx.fillText('Z',z.x-4,z.y+5)}
+var pa2=Math.atan2(my-canvas.height/2,mx-canvas.width/2);
+ctx.save();ctx.translate(px,py);ctx.rotate(pa2);ctx.fillStyle='#0066ff';ctx.fillRect(-10,-12,28,24);ctx.fillStyle='#222';ctx.fillRect(10,-3,22,6);ctx.fillStyle='#ffcc99';ctx.beginPath();ctx.arc(0,0,14,0,6.28);ctx.fill();ctx.restore();
+for(var b of bullets){ctx.fillStyle='yellow';ctx.beginPath();ctx.arc(b.x,b.y,4,0,6.28);ctx.fill()}
+ctx.restore();
+}
+requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
