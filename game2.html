@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GHOSN BATTLEGROUNDS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#0a0f0a;color:#fff;overflow:hidden}
+#game{position:fixed;inset:0;width:100%;height:100%;background:#2a4a2a;display:none}
+#menu{position:fixed;inset:0;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:999}
+#menu h1{font-size:42px;color:#ffd700;line-height:1.2}
+#menu p{margin:15px 0;color:#ccc;line-height:1.7}
+#playBtn{width:90%;max-width:320px;padding:22px;font-size:28px;font-weight:900;background:#ffd700;border:none;border-radius:50px;cursor:pointer}
+#hud{position:fixed;top:0;left:0;right:0;padding:10px;display:flex;justify-content:space-between;z-index:10;display:none}
+.hud{background:rgba(0,0,0,.7);padding:8px 14px;border-radius:10px}
+#joy{position:fixed;bottom:30px;left:20px;width:110px;height:110px;background:rgba(255,255,255,.2);border-radius:50%;display:none;z-index:20}
+#knob{position:absolute;top:30px;left:30px;width:50px;height:50px;background:#ffd700;border-radius:50%}
+#fire{position:fixed;bottom:40px;right:20px;width:90px;height:90px;background:#ff3333;border:3px solid #fff;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:35px;z-index:20}
+#loot{position:fixed;bottom:150px;right:25px;width:65px;height:65px;background:#00aa55;border:2px solid #fff;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:28px;z-index:20}
+</style>
+<script>
+function startGame(){
+  document.getElementById('menu').style.display='none';
+  document.getElementById('game').style.display='block';
+  document.getElementById('hud').style.display='flex';
+  document.getElementById('joy').style.display='block';
+  document.getElementById('fire').style.display='flex';
+  document.getElementById('loot').style.display='flex';
+  window.gameStarted=true;
+}
+</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud"><div class="hud">👥 <span id="alive">30</span> | 💀 <span id="kills">0</span></div><div class="hud">❤️ <span id="hp">100</span> | 🔫 <span id="wpn">مسدس</span></div></div>
+<div id="menu">
+<h1>🏆 GHOSN<br>BATTLEGROUNDS</h1>
+<p>30 لاعب - الزون عم بصغر<br>اجمع لوت - اقتل الكل - كون #1</p>
+<button id="playBtn" onclick="startGame()">▶️ PLAY - العب الآن</button>
+<p style="font-size:13px;color:#ffd700">👆 اكبس هون - بيشتغل فوراً</p>
+</div>
+<div id="joy"><div id="knob"></div></div>
+<div id="fire" ontouchstart="window.shoot=true" ontouchend="window.shoot=false">🔫</div>
+<div id="loot" onclick="pickup()">📦</div>
+<script>
+var canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+canvas.width=innerWidth;canvas.height=innerHeight;
+var px=1500,py=1500,pa=0,hp=100,kills=0,alive=30,keys={},mx=innerWidth/2,my=innerHeight/2,shoot=false,joyX=0,joyY=0;
+var bots=[],bullets=[],loots=[];
+for(var i=0;i<29;i++){bots.push({x:Math.random()*2800+100,y:Math.random()*2800+100,hp:100,alive:true})}
+for(var i=0;i<60;i++){loots.push({x:Math.random()*2800+100,y:Math.random()*2800+100,t:Math.random()>0.5?'❤️':'🔫'})}
+var zone={x:1500,y:1500,r:1400,timer:60};
+function pickup(){for(var i=loots.length-1;i>=0;i--){if(Math.abs(loots[i].x-px)<50&&Math.abs(loots[i].y-py)<50){hp=100;document.getElementById('hp').textContent=hp;loots.splice(i,1);break;}}}
+window.pickup=pickup;
+addEventListener('keydown',function(e){keys[e.key.toLowerCase()]=true});
+addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false});
+addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY});
+addEventListener('mousedown',function(){if(window.gameStarted) shoot=true});
+addEventListener('mouseup',function(){shoot=false});
+var joyEl=document.getElementById('joy'),knob=document.getElementById('knob');
+joyEl.addEventListener('touchmove',function(e){e.preventDefault();var t=e.touches[0],r=joyEl.getBoundingClientRect(),dx=t.clientX-(r.left+55),dy=t.clientY-(r.top+55);joyX=dx/55;joyY=dy/55;if(joyX>1)joyX=1;if(joyX<-1)joyX=-1;if(joyY>1)joyY=1;if(joyY<-1)joyY=-1;knob.style.left=(30+joyX*25)+'px';knob.style.top=(30+joyY*25)+'px';},{passive:false});
+joyEl.addEventListener('touchend',function(){joyX=0;joyY=0;knob.style.left='30px';knob.style.top='30px';});
+function loop(){
+if(window.gameStarted){
+var sp=4,dx=0,dy=0;
+if(keys['w'])dy-=sp;if(keys['s'])dy+=sp;if(keys['a'])dx-=sp;if(keys['d'])dx+=sp;
+dx+=joyX*sp;dy+=joyY*sp;
+px+=dx;py+=dy;
+px=Math.max(20,Math.min(2980,px));py=Math.max(20,Math.min(2980,py));
+pa=Math.atan2(my-canvas.height/2,mx-canvas.width/2);
+if((shoot||window.shoot)&&Math.random()>0.7){bullets.push({x:px+Math.cos(pa)*30,y:py+Math.sin(pa)*30,a:pa})}
+for(var i=bots.length-1;i>=0;i--){var b=bots[i];if(!b.alive)continue;var d=Math.hypot(px-b.x,py-b.y),a=Math.atan2(py-b.y,px-b.x);if(d>200){b.x+=Math.cos(a)*2;b.y+=Math.sin(a)*2}else if(Math.random()>0.98){hp-=5;document.getElementById('hp').textContent=Math.max(0,Math.floor(hp));}}
+for(var i=bullets.length-1;i>=0;i--){var bl=bullets[i];bl.x+=Math.cos(bl.a)*15;bl.y+=Math.sin(bl.a)*15;for(var j=bots.length-1;j>=0;j--){var b=bots[j];if(b.alive&&Math.hypot(b.x-bl.x,b.y-bl.y)<25){b.hp-=35;bullets.splice(i,1);if(b.hp<=0){b.alive=false;alive--;kills++;document.getElementById('alive').textContent=alive;document.getElementById('kills').textContent=kills;}break;}}}
+if(hp<=0){alert('💀 متت! قتلت '+kills+' - العب مرة ثانية!');location.reload();}
+if(alive<=1){alert('🏆 #1 WINNER! فزت!');location.reload();}
+zone.timer-=0.016;if(zone.timer<=0){zone.r*=0.7;zone.timer=40;}
+if(Math.hypot(px-zone.x,py-zone.y)>zone.r) hp-=0.1;
+}
+ctx.fillStyle='#2a4a2a';ctx.fillRect(0,0,canvas.width,canvas.height);
+if(window.gameStarted){
+var camX=px-canvas.width/2,camY=py-canvas.height/2;
+ctx.save();ctx.translate(-camX,-camY);
+ctx.fillStyle='#3a5a3a';ctx.fillRect(0,0,3000,3000);
+ctx.strokeStyle='red';ctx.lineWidth=5;ctx.beginPath();ctx.arc(zone.x,zone.y,zone.r,0,6.28);ctx.stroke();
+for(var i=0;i<loots.length;i++){ctx.font='24px Arial';ctx.fillText(loots[i].t,loots[i].x,loots[i].y)}
+for(var i=0;i<bots.length;i++){var b=bots[i];if(!b.alive)continue;ctx.fillStyle='#ff4444';ctx.beginPath();ctx.arc(b.x,b.y,16,0,6.28);ctx.fill();ctx.fillStyle='#fff';ctx.fillText('🤖',b.x-10,b.y-20)}
+ctx.fillStyle='#00ff00';ctx.beginPath();ctx.arc(px,py,18,0,6.28);ctx.fill();
+ctx.fillStyle='#fff';ctx.fillText('أنت ⭐',px-20,py-28);
+for(var i=0;i<bullets.length;i++){ctx.fillStyle='yellow';ctx.beginPath();ctx.arc(bullets[i].x,bullets[i].y,4,0,6.28);ctx.fill()}
+ctx.restore();
+}
+requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
