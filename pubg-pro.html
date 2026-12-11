@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GHOSN PUBG PRO 3D</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#000;overflow:hidden;touch-action:none}
+#game{position:fixed;inset:0}
+#lobby{position:fixed;inset:0;background:linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.9)),url('https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1200');background-size:cover;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;text-align:center;padding:20px}
+#lobby h1{font-size:72px;color:#f5a623;letter-spacing:6px}
+#lobby h2{color:#00ccff;font-size:20px;margin:5px}
+#lobby input{width:90%;max-width:320px;padding:14px;border-radius:8px;border:none;margin:8px 0;text-align:center;font-size:16px}
+#lobby .skins{display:flex;gap:8px;margin:10px 0}
+.skinBtn{padding:10px 14px;border-radius:10px;border:2px solid #fff;background:rgba(0,0,0,.6);color:#fff;font-weight:900;cursor:pointer}
+.skinBtn.active{border-color:#f5a623;background:#f5a623;color:#000}
+#startBtn{width:90%;max-width:320px;padding:18px;background:#f5a623;border:none;border-radius:8px;font-size:22px;font-weight:900}
+#hud{position:fixed;inset:0;display:none;pointer-events:none;z-index:50}
+#topBar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:8px}
+.hudBox{background:rgba(0,0,0,.65);padding:8px 12px;border-radius:10px;color:#fff;font-size:13px;min-width:135px}
+#hpBar{width:100%;height:10px;background:#333;border-radius:5px;overflow:hidden;margin-top:4px}
+#hpFill{height:100%;background:#ff2222;width:100%}
+#minimap{width:105px;height:105px;background:#2a4a2a;border:2px solid #fff;border-radius:50%;position:relative;overflow:hidden}
+#miniPlayer{position:absolute;width:8px;height:8px;background:#ffd700;border-radius:50%;top:50%;left:50%}
+#miniPlane{position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;top:10%;left:10%;font-size:10px;text-align:center}
+#centerDot{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:6px;height:6px;background:#fff;border-radius:50%;border:1px solid #000}
+#killfeed{position:absolute;top:125px;right:10px;color:#fff;font-size:12px}
+#weaponBar{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:8px 16px;border-radius:20px;color:#fff;font-size:13px;display:flex;gap:10px}
+.wSlot{padding:5px 10px;border-radius:10px;border:2px solid transparent}
+.wSlot.active{border-color:#f5a623;background:rgba(245,166,35,.3)}
+#joy{position:absolute;bottom:85px;left:16px;width:118px;height:118px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.45);border-radius:50%;pointer-events:auto}
+#knob{position:absolute;top:34px;left:34px;width:50px;height:50px;background:rgba(255,255,255,.95);border-radius:50%}
+#fireBtn{position:absolute;bottom:90px;right:16px;width:98px;height:98px;background:rgba(220,0,0,.8);border:3px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;pointer-events:auto}
+#fireBtn span{font-size:28px;color:#fff}
+#scopeBtn{position:absolute;bottom:205px;right:20px;width:58px;height:58px;background:rgba(0,0,0,.65);border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;pointer-events:auto;color:#fff;font-size:11px;font-weight:900}
+#jumpBtn{position:absolute;bottom:205px;left:150px;width:58px;height:58px;background:rgba(255,255,255,.15);border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;pointer-events:auto;color:#fff;font-weight:900;font-size:11px}
+#reloadBtn{position:absolute;bottom:275px;right:20px;width:55px;height:55px;background:rgba(0,0,0,.65);border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;pointer-events:auto;color:#fff;font-size:10px;font-weight:900}
+#healBtn{position:absolute;bottom:275px;right:90px;width:55px;height:55px;background:#fff;border:2px solid #f00;border-radius:50%;display:flex;align-items:center;justify-content:center;pointer-events:auto;color:#f00;font-size:10px;font-weight:900}
+#scopeOverlay{position:fixed;inset:0;background:radial-gradient(circle,transparent 120px,rgba(0,0,0,.97) 130px);display:none;z-index:60;pointer-events:none}
+#msg{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.85);padding:12px 20px;border-radius:10px;color:#fff;font-weight:900;white-space:nowrap}
+#hitmarker{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:32px;color:#ff2222;display:none}
+</style>
+<script>
+var selectedSkin='glacier';
+function pickSkin(s,el){selectedSkin=s;document.querySelectorAll('.skinBtn').forEach(function(b){b.classList.remove('active')});el.classList.add('active')}
+function startGame(){document.getElementById('lobby').style.display='none';document.getElementById('hud').style.display='block';window.started=true;window.skin=selectedSkin;}
+</script>
+</head>
+<body>
+<div id="game"></div>
+<div id="lobby"><h1>PUBG</h1><h2>GHOSN PRO - M4 GLACIER</h2><p style="color:#fff">100 Player | Erangel | Air Drop | Balloon</p><input placeholder="Enter Your Name" value="GHOSN_PRO"><div class="skins"><button class="skinBtn active" onclick="pickSkin('glacier',this)">M4 GLACIER</button><button class="skinBtn" onclick="pickSkin('awm',this)">AWM</button><button class="skinBtn" onclick="pickSkin('scar',this)">SCAR-L</button></div><button id="startBtn" onclick="startGame()">START - BATTLE</button><p style="font-size:12px;color:#aaa">Plane + Balloon + Air Drop Included</p></div>
+<div id="hud">
+<div id="topBar"><div class="hudBox"><b id="aliveTxt">100 Alive</b> | <span id="killsTxt">0 Kills</span><br>Zone <span id="zoneTxt">90s</span> | Plane <span id="planeTxt">Incoming</span><br><div id="hpBar"><div id="hpFill"></div></div><span id="hpTxt">100 HP</span></div><div class="hudBox" style="text-align:center"><b id="wpnTxt">M4 GLACIER</b><br><span id="ammoTxt">40 / 200</span><br><span id="skinTxt">ICE BLUE</span></div><div class="hudBox" style="text-align:center"><div id="minimap"><div id="miniPlayer"></div><div id="miniPlane">✈</div></div>ERANGEL</div></div>
+<div id="killfeed"></div><div id="centerDot"></div><div id="hitmarker">X</div>
+<div id="weaponBar"><div class="wSlot active" id="slot0">M4 GLACIER</div><div class="wSlot" id="slot1">AWM</div><div class="wSlot" id="slot2">SCAR-L</div></div>
+<div id="joy"><div id="knob"></div></div><div id="fireBtn"><span>◉</span></div><div id="scopeBtn">SCOPE</div><div id="jumpBtn">JUMP</div><div id="reloadBtn">RELOAD</div><div id="healBtn">HEAL</div><div id="msg" style="display:none"></div>
+</div>
+<div id="scopeOverlay"></div>
+<script>
+var scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);scene.fog=new THREE.Fog(0x87ceeb,70,280);
+var camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.1,1000);
+var renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);document.getElementById('game').appendChild(renderer.domElement);
+scene.add(new THREE.DirectionalLight(0xffffff,1)).position.set(50,100,50);scene.add(new THREE.AmbientLight(0xffffff,0.65));
+var ground=new THREE.Mesh(new THREE.PlaneGeometry(320,320),new THREE.MeshLambertMaterial({color:0x4a7c2a}));ground.rotation.x=-Math.PI/2;scene.add(ground);
+// Road
+var road=new THREE.Mesh(new THREE.PlaneGeometry(12,320),new THREE.MeshLambertMaterial({color:0x555555}));road.rotation.x=-Math.PI/2;road.position.y=0.05;scene.add(road);
+// Buildings - more detailed
+function house(x,z,w,d,h,c){
+var g=new THREE.Group();
+var base=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));base.position.y=h/2;g.add(base);
+var roof=new THREE.Mesh(new THREE.BoxGeometry(w+1,0.6,d+1),new THREE.MeshLambertMaterial({color:0x7a3a1a}));roof.position.y=h+0.3;g.add(roof);
+var door=new THREE.Mesh(new THREE.BoxGeometry(2,3,0.2),new THREE.MeshLambertMaterial({color:0x2a1a0a}));door.position.set(0,1.5,d/2+0.1);g.add(door);
+var win=new THREE.Mesh(new THREE.BoxGeometry(2,2,0.2),new THREE.MeshLambertMaterial({color:0xaaddff}));win.position.set(-w/4,5,d/2+0.1);g.add(win);
+g.position.set(x,0,z);scene.add(g);return g;
+}
+house(0,0,20,15,8,0xd2b48c);house(25,-20,18,14,7,0xeeeeee);house(-30,15,22,16,9,0xe8dcc0);house(10,38,16,12,6,0xcccccc);house(-20,-38,20,14,8,0xd2b48c);house(42,22,15,12,6,0xffffff);house(-48,-12,18,14,7,0xe8dcc0);house(0,-55,26,18,10,0x8a6a4a);house(55,-30,18,14,8,0xd2b48c);house(-55,35,20,14,8,0xeeeeee);
+// Trees
+for(var i=0;i<70;i++){var tx=(Math.random()-0.5)*290,tz=(Math.random()-0.5)*290;if(Math.abs(tx)<8)continue;var tr=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.6,4),new THREE.MeshLambertMaterial({color:0x5a3a2a}));tr.position.set(tx,2,tz);scene.add(tr);var lv=new THREE.Mesh(new THREE.SphereGeometry(3.2,8,8),new THREE.MeshLambertMaterial({color:0x1a5a1a}));lv.position.set(tx,6.5,tz);scene.add(lv)}
+// Balloon - Hot Air Balloon
+var balloon=new THREE.Group();
+var ball=new THREE.Mesh(new THREE.SphereGeometry(8,12,12),new THREE.MeshLambertMaterial({color:0xff6600}));ball.scale.y=1.1;balloon.add(ball);
+var basket=new THREE.Mesh(new THREE.BoxGeometry(3,2,3),new THREE.MeshLambertMaterial({color:0x5a3a2a}));basket.position.y=-10;balloon.add(basket);
+balloon.position.set(-60,55,-60);scene.add(balloon);
+// Airplane
+var plane=new THREE.Group();
+var body=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,18),new THREE.MeshLambertMaterial({color:0xffffff}));body.rotation.z=Math.PI/2;plane.add(body);
+var wing=new THREE.Mesh(new THREE.BoxGeometry(3,0.3,14),new THREE.MeshLambertMaterial({color:0xcccccc}));plane.add(wing);
+var tail=new THREE.Mesh(new THREE.BoxGeometry(0.3,5,3),new THREE.MeshLambertMaterial({color:0xff0000}));tail.position.x=-8;plane.add(tail);
+plane.position.set(-150,65,-80);plane.rotation.y=Math.PI/2;scene.add(plane);
+// Air Drop - Red Box
+var drop=new THREE.Group();
+var box=new THREE.Mesh(new THREE.BoxGeometry(3,3,3),new THREE.MeshLambertMaterial({color:0xff2222}));drop.add(box);
+var para=new THREE.Mesh(new THREE.ConeGeometry(3,3,8),new THREE.MeshLambertMaterial({color:0xffffff}));para.position.y=5;drop.add(para);
+drop.position.set(20,60,20);scene.add(drop);
+// Player
+var player=new THREE.Group();camera.position.set(0,3.2,6);player.add(camera);player.position.set(0,0,70);scene.add(player);
+// Weapons with skins - M4 Glacier = Ice Blue, AWM = Green, SCAR = Black
+var weapons=[
+{name:'M4 GLACIER',dmg:28,fire:100,ammo:40,color:0x00ccff,skin:'ICE BLUE - Lv 5',range:600},
+{name:'AWM',dmg:105,fire:1100,ammo:5,color:0x2a6a2a,skin:'Sniper - One Shot',range:1000},
+{name:'SCAR-L',dmg:32,fire:130,ammo:30,color:0x111111,skin:'Classic Black',range:550}
+];
+var curW=0;
+var gunGroup=new THREE.Group();camera.add(gunGroup);
+function buildGun(){
+while(gunGroup.children.length)gunGroup.remove(gunGroup.children[0]);
+var w=weapons[curW];
+var g=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.22,1.4),new THREE.MeshLambertMaterial({color:w.color}));g.position.set(0.4,-0.45,-1);gunGroup.add(g);
+var barrel=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.8),new THREE.MeshLambertMaterial({color:0x222222}));barrel.rotation.x=Math.PI/2;barrel.position.set(0.4,-0.45,-1.9);gunGroup.add(barrel);
+if(curW==0){var ice=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.1,0.8),new THREE.MeshLambertMaterial({color:0xaaffff,transparent:true,opacity:0.7}));ice.position.set(0.4,-0.32,-1);gunGroup.add(ice)}
+if(curW==1){var scope=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.4),new THREE.MeshLambertMaterial({color:0x000000}));scope.rotation.x=Math.PI/2;scope.position.set(0.4,-0.28,-1);gunGroup.add(scope)}
+}
+buildGun();
+var enemies=[];
+for(var i=0;i<22;i++){var e=new THREE.Group();var bd=new THREE.Mesh(new THREE.BoxGeometry(1,2,0.6),new THREE.MeshLambertMaterial({color:0xff4444}));bd.position.y=1;e.add(bd);var hd=new THREE.Mesh(new THREE.BoxGeometry(0.6,0.6,0.6),new THREE.MeshLambertMaterial({color:0xffcc99}));hd.position.y=2.4;e.add(hd);e.position.set((Math.random()-0.5)*220,0,(Math.random()-0.5)*220);e.userData={hp:100,alive:true};scene.add(e);enemies.push(e)}
+var keys={},joyX=0,joyY=0,shoot=false,hp=100,alive=100,kills=0,yaw=0,pitch=0,zoneR=150,zoneTimer=90,planeTimer=0;
+function showMsg(t){var m=document.getElementById('msg');m.textContent=t;m.style.display='block';setTimeout(function(){m.style.display='none'},3000)}
+function updateHUD(){
+document.getElementById('aliveTxt').textContent=alive+' Alive';document.getElementById('killsTxt').textContent=kills+' Kills';
+document.getElementById('hpTxt').textContent=Math.floor(hp)+' HP';document.getElementById('hpFill').style.width=hp+'%';
+document.getElementById('wpnTxt').textContent=weapons[curW].name;document.getElementById('ammoTxt').textContent=weapons[curW].ammo+' / 200';document.getElementById('skinTxt').textContent=weapons[curW].skin;
+document.getElementById('zoneTxt').textContent=Math.ceil(zoneTimer)+'s';
+document.querySelectorAll('.wSlot').forEach(function(s,i){s.classList.toggle('active',i==curW)});
+}
+function switchW(i){curW=i;buildGun();updateHUD();showMsg(weapons[i].name+' - Equipped!')}
+document.querySelectorAll('.wSlot').forEach(function(s,i){s.addEventListener('click',function(){switchW(i)})});
+addEventListener('keydown',function(e){keys[e.key.toLowerCase()]=true;if(e.key=='1')switchW(0);if(e.key=='2')switchW(1);if(e.key=='3')switchW(2)});
+addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false});
+var joyEl=document.getElementById('joy'),knob=document.getElementById('knob');
+joyEl.addEventListener('touchmove',function(e){e.preventDefault();var t=e.touches[0],r=joyEl.getBoundingClientRect();joyX=(t.clientX-(r.left+59))/59;joyY=(t.clientY-(r.top+59))/59;knob.style.left=(34+joyX*25)+'px';knob.style.top=(34+joyY*25)+'px'},{passive:false});
+joyEl.addEventListener('touchend',function(){joyX=0;joyY=0;knob.style.left='34px';knob.style.top='34px'});
+var lastX=0,lastY=0;
+renderer.domElement.addEventListener('touchmove',function(e){var t=e.touches[0];if(t.clientX>innerWidth/2){if(lastX){yaw-=(t.clientX-lastX)*0.005;pitch-=(t.clientY-lastY)*0.005;pitch=Math.max(-1,Math.min(1,pitch))}lastX=t.clientX;lastY=t.clientY}},{passive:true});
+renderer.domElement.addEventListener('touchend',function(){lastX=0;lastY=0});
+document.getElementById('fireBtn').addEventListener('touchstart',function(e){e.preventDefault();shoot=true},{passive:false});
+document.getElementById('fireBtn').addEventListener('touchend',function(){shoot=false});
+var scoped=false;
+document.getElementById('scopeBtn').addEventListener('touchstart',function(e){e.preventDefault();scoped=!scoped;document.getElementById('scopeOverlay').style.display=scoped?'block':'none';camera.fov=scoped?25:75;camera.updateProjectionMatrix()},{passive:false});
+document.getElementById('jumpBtn').addEventListener('touchstart',function(e){e.preventDefault();player.position.y=2;setTimeout(function(){player.position.y=0},300)},{passive:false});
+document.getElementById('reloadBtn').addEventListener('touchstart',function(e){e.preventDefault();weapons[curW].ammo=curW==1?5:curW==0?40:30;showMsg('Reloaded - '+weapons[curW].name);updateHUD()},{passive:false});
+document.getElementById('healBtn').addEventListener('touchstart',function(e){e.preventDefault();hp=Math.min(100,hp+50);showMsg('Healed +50');updateHUD()},{passive:false});
+var lastShot=0,planeX=-150,dropY=60;
+function animate(){
+requestAnimationFrame(animate);
+if(window.started){
+// Plane fly
+planeX+=0.8;plane.position.x=planeX;plane.position.y=65+Math.sin(Date.now()/500)*2;if(planeX>160){planeX=-150;showMsg('Plane Passing - Air Drop Incoming!');document.getElementById('planeTxt').textContent='Flying'}
+document.getElementById('miniPlane').style.left=(50+planeX/3)+'%';
+// Balloon drift
+balloon.position.x+=0.05;balloon.position.y=55+Math.sin(Date.now()/1000)*2;if(balloon.position.x>100)balloon.position.x=-100;
+// Drop fall
+if(dropY>2){dropY-=0.25;drop.position.y=dropY;drop.rotation.y+=0.01}
+var sp=0.28;var fwd=new THREE.Vector3();camera.getWorldDirection(fwd);fwd.y=0;fwd.normalize();var right=new THREE.Vector3().crossVectors(fwd,new THREE.Vector3(0,1,0));
+var mx=0,mz=0;if(keys['w'])mz+=1;if(keys['s'])mz-=1;if(keys['a'])mx-=1;if(keys['d'])mx+=1;mx+=joyX;mz-=joyY;
+if(mx||mz){var mv=new THREE.Vector3();mv.addScaledVector(fwd,mz).addScaledVector(right,mx).normalize().multiplyScalar(sp);player.position.add(mv)}
+player.position.x=Math.max(-150,Math.min(150,player.position.x));player.position.z=Math.max(-150,Math.min(150,player.position.z));
+camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
+// Pickup drop
+if(drop.position.distanceTo(player.position)<4&&dropY<=2.5){showMsg('AIR DROP LOOTED! AWM + M4 GLACIER MAX!');weapons[0].ammo=40;weapons[1].ammo=5;drop.position.set(1000,1000,1000)}
+zoneTimer-=0.016;if(zoneTimer<=0){zoneR*=0.7;zoneTimer=60;showMsg('Zone Shrinking!')}
+if(Math.hypot(player.position.x,player.position.z)>zoneR)hp-=0.12;
+if(hp<=0){alert('Game Over! Kills: '+kills);location.reload()}
+var w=weapons[curW];
+if(shoot&&Date.now()-lastShot>w.fire&&w.ammo>0){lastShot=Date.now();w.ammo--;updateHUD();
+var ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(0,0),camera);
+var hits=ray.intersectObjects(enemies.map(function(e){return e.children[0]}));
+if(hits.length>0){var en=enemies.find(function(e){return e.children[0]===hits[0].object});if(en&&en.userData.alive){en.userData.hp-=w.dmg;document.getElementById('hitmarker').style.display='block';setTimeout(function(){document.getElementById('hitmarker').style.display='none'},120);if(en.userData.hp<=0){en.userData.alive=false;scene.remove(en);alive--;kills++;showMsg('Enemy Eliminated! +1 Kill');updateHUD();if(alive<=80){alert('WINNER WINNER CHICKEN DINNER!');location.reload()}}}}
+}
+for(var e of enemies){if(!e.userData.alive)continue;var d=e.position.distanceTo(player.position);if(d>14){var dir=new THREE.Vector3().subVectors(player.position,e.position).normalize();e.position.addScaledVector(dir,0.06);e.lookAt(player.position)}else if(Math.random()>0.98){hp-=3;updateHUD()}}
+updateHUD();
+}
+renderer.render(scene,camera);
+}
+animate();
+</script>
+</body>
+  </html>
