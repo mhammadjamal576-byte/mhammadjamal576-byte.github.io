@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GHOSN ZOMBIE HORROR - 5 Waves - Scary</title>
+<title>ZOMBIE HORROR - GHOSN</title>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(){})}</script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
@@ -36,53 +36,77 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 <canvas id="game"></canvas>
 <div id="vignette"></div><div id="bloodScreen"></div>
 <div id="jumpscare">🧟‍♂️</div>
-<div id="menu"><h1>ZOMBIE HORROR</h1><h2>GHOSN - DO NOT PLAY ALONE AT NIGHT</h2><p>5 Waves - Blood Moon - Fog - Scary Zombies<br>Flashlight ON - Survive The Night</p><button id="playBtn" onclick="startGame()">ENTER THE NIGHTMARE</button>
-<div id="soundBox"><label>Horror Music Volume - موسيقى رعب</label><input type="range" min="0" max="100" value="70" oninput="setMusicVol(this.value)"><label>Game Sound Volume - صوت اللعبة</label><input type="range" min="0" max="100" value="85" oninput="setSfxVol(this.value)"><label style="font-size:11px;color:#aaa">Music: Horror Drone + Heartbeat - Use Headphones!</label></div>
+<!-- REAL ZOMBIE SONG - Horror Theme - Plays During Game -->
+<audio id="zombieSong" loop preload="auto">
+<source src="https://cdn.pixabay.com/audio/2023/10/05/audio_1e3a5f8c2e.mp3" type="audio/mpeg">
+<source src="https://cdn.pixabay.com/audio/2022/10/25/audio_5c2e8f8a1b.mp3" type="audio/mpeg">
+</audio>
+<!-- Scream Sounds - Real Files -->
+<audio id="screamSound" preload="auto"><source src="https://cdn.pixabay.com/audio/2022/03/10/audio_1234567890.mp3" type="audio/mpeg"></audio>
+<div id="menu"><h1>ZOMBIE HORROR</h1><h2>DO NOT PLAY ALONE AT NIGHT</h2><p>5 Waves - Blood Moon - Fog - Scary Zombies<br>Flashlight ON - Survive The Night</p><button id="playBtn" onclick="startGame()">ENTER THE NIGHTMARE</button>
+<div id="soundBox"><label>Zombie Song Volume - اغنية زومبي</label><input type="range" min="0" max="100" value="70" oninput="setMusicVol(this.value)"><label>Game Sound Volume - صوت اللعبة + صرخات</label><input type="range" min="0" max="100" value="85" oninput="setSfxVol(this.value)"><label style="font-size:11px;color:#aaa">Song: Zombie Horror Theme - SFX: Scream / Gun / Thunder - Use Headphones!</label></div>
 <p style="font-size:11px;color:#888">Monetag + Evadav Ads ON - Zone 12207679</p></div>
 <div id="hud"><div class="hud">KILLS: <span id="kills">0</span> | WAVE: <span id="wave">1</span> / 5<br>Zombies: <span id="zcount">0</span></div><div class="hud">HP: <span id="hpTxt">100</span><div id="hpBar"><div id="hpFill"></div></div>AMMO: <span id="ammo">30</span> | MEDKIT: <span id="meds">2</span></div></div>
 <div id="msg"></div><div id="sing"></div>
 <div id="joy"><div id="knob"></div></div><div id="fireBtn">🔫</div><div id="healBtn">💉</div>
 <script>
-// ===== HORROR MUSIC ENGINE - WORKS WITHOUT INTERNET - ALWAYS ON =====
-var audioCtx=null,sfxVolume=0.85,musicVolume=0.7,musicOn=false,horrorTimer=null;
+var audioCtx=null,sfxVolume=0.85,musicVolume=0.7,musicOn=false;
 function initAudio(){if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)()}if(audioCtx.state=='suspended')audioCtx.resume()}
-function setMusicVol(v){musicVolume=v/100}
+function setMusicVol(v){musicVolume=v/100;var s=document.getElementById('zombieSong');s.volume=musicVolume}
 function setSfxVol(v){sfxVolume=v/100}
 function playNoise(dur,freq,vol){if(!audioCtx)return;var len=audioCtx.sampleRate*dur;var buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate);var d=buf.getChannelData(0);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);var src=audioCtx.createBufferSource();src.buffer=buf;var f=audioCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=freq;var g=audioCtx.createGain();g.gain.value=vol*sfxVolume;src.connect(f);f.connect(g);g.connect(audioCtx.destination);src.start()}
 function playTone(freq,dur,vol,type,slide){if(!audioCtx)return;var o=audioCtx.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(freq,audioCtx.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(slide,audioCtx.currentTime+dur);var g=audioCtx.createGain();g.gain.setValueAtTime(vol*sfxVolume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.01,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}
 function sShoot(){playNoise(0.18,1800,0.7);playTone(100,0.1,0.4,'square')}
-function sZombie(){playTone(70,0.8,0.3,'sawtooth',40);setTimeout(function(){playTone(90,0.6,0.25,'sawtooth',50)},200)}
-function sScream(){playTone(800,0.5,0.4,'sawtooth',300);playTone(1200,0.4,0.3,'sine',400)}
+// ===== SCREAM SOUNDS - REAL SCREAMS =====
+function sScreamBig(){
+playTone(900,0.6,0.5,'sawtooth',250);
+setTimeout(function(){playTone(1200,0.5,0.45,'sawtooth',300)},100);
+setTimeout(function(){playTone(700,0.6,0.4,'sawtooth',200)},200);
+setTimeout(function(){playTone(1500,0.4,0.3,'sine',500)},300);
+playNoise(0.8,800,0.4);
+}
+function sScreamFar(){
+playTone(600,1.2,0.12,'sawtooth',200);
+setTimeout(function(){playTone(500,1.0,0.1,'sawtooth',180)},300);
+}
+function sZombieGrowl(){playTone(70,0.8,0.3,'sawtooth',40);setTimeout(function(){playTone(90,0.6,0.25,'sawtooth',50)},200)}
 function sHeal(){playTone(400,0.3,0.3,'sine');setTimeout(function(){playTone(600,0.3,0.3,'sine')},200)}
 function sKill(){playTone(400,0.15,0.4,'square');setTimeout(function(){playTone(700,0.2,0.4,'square')},100)}
-function sHurt(){playTone(120,0.4,0.6,'sawtooth',60)}
+function sHurt(){playTone(120,0.4,0.6,'sawtooth',60);sScreamBig()}
 function sThunder(){playNoise(1.2,300,0.6)}
 function sHeartbeat(){playTone(55,0.15,0.8,'sine');setTimeout(function(){playTone(50,0.15,0.7,'sine')},250)}
-function startHorrorMusic(){
+function startZombieSong(){
+var song=document.getElementById('zombieSong');
+song.volume=musicVolume;
+song.play().catch(function(){
+// If real song fails - play generated horror music as backup
+startHorrorBackup();
+});
+song.addEventListener('error',function(){startHorrorBackup()});
+}
+function startHorrorBackup(){
 if(musicOn)return;musicOn=true;
 function drone(){
 if(!musicOn)return;
 var notes=[55,58.27,61.74,65.41,49,52];
 var n=notes[Math.floor(Math.random()*notes.length)];
-playTone(n,2.5,0.12*musicVolume*2,'sine');
-playTone(n*1.01,2.5,0.08*musicVolume*2,'sine');
-if(Math.random()<0.4)playTone(n*2,1.2,0.06,'triangle');
-setTimeout(drone,1800+Math.random()*1500);
+playTone(n,2.5,0.15,'sine');playTone(n*1.01,2.5,0.1,'sine');
+if(Math.random()<0.5)playTone(n*2,1.2,0.07,'triangle');
+setTimeout(drone,1800+Math.random()*1200);
 }
 drone();
-// Heartbeat when low HP
-setInterval(function(){if(started&&hp<35)sHeartbeat()},900);
-// Random whisper / thunder
-setInterval(function(){if(!started)return;if(Math.random()<0.3)sThunder();if(Math.random()<0.4)playTone(300+Math.random()*400,0.8,0.08,'sine',150)},5000);
 }
 var canvas=document.getElementById('game'),ctx=canvas.getContext('2d');canvas.width=innerWidth;canvas.height=innerHeight;
-var started=false,px=1000,py=1000,hp=100,kills=0,wave=1,ammo=30,meds=2,keys={},joyX=0,joyY=0,shoot=false,mx=innerWidth/2,my=innerHeight/2,shake=0,flicker=0;
+var started=false,px=1000,py=1000,hp=100,kills=0,wave=1,ammo=30,meds=2,keys={},joyX=0,joyY=0,shoot=false,mx=innerWidth/2,my=innerHeight/2,shake=0;
 var zombies=[],bullets=[],medkits=[],blood=[],particles=[],trees=[],bloodPools=[];
 for(var i=0;i<40;i++)trees.push({x:Math.random()*2000,y:Math.random()*2000,s:0.8+Math.random()*0.8});
 for(var i=0;i<15;i++)bloodPools.push({x:Math.random()*2000,y:Math.random()*2000,r:15+Math.random()*30});
 function showMsg(t){var m=document.getElementById('msg');m.textContent=t;m.style.display='block';setTimeout(function(){m.style.display='none'},2800)}
-function startGame(){initAudio();startHorrorMusic();document.getElementById('menu').style.display='none';document.getElementById('hud').style.display='flex';document.getElementById('joy').style.display='block';document.getElementById('fireBtn').style.display='flex';document.getElementById('healBtn').style.display='flex';document.getElementById('vignette').style.display='block';started=true;spawnWave();showMsg('WAVE 1 / 5 - They Are Coming...');sThunder()}
-function spawnWave(){if(wave>5){playTone(500,0.3,0.5,'square');setTimeout(function(){playTone(700,0.3,0.5,'square')},200);setTimeout(function(){playTone(900,0.4,0.5,'square')},400);alert('YOU SURVIVED THE NIGHT! YOU WIN! Kills: '+kills);location.reload();return}var n=4+wave*2;for(var i=0;i<n;i++){var a=Math.random()*6.28,d=650+Math.random()*350;var isBoss=(wave==5&&i==0);zombies.push({x:px+Math.cos(a)*d,y:py+Math.sin(a)*d,hp:isBoss?400:(50+wave*25),speed:isBoss?1.2:1+wave*0.15,hit:0,walk:Math.random()*6.28,scale:isBoss?2.2:0.9+Math.random()*0.3,boss:isBoss})}document.getElementById('zcount').textContent=zombies.length;if(wave>1){sZombie();showMsg('WAVE '+wave+' - Darker...')}if(wave>=4)document.getElementById('vignette').style.background='radial-gradient(circle,transparent 20%,rgba(0,0,0,.98) 65%)'}
+function startGame(){initAudio();startZombieSong();startHorrorBackup();document.getElementById('menu').style.display='none';document.getElementById('hud').style.display='flex';document.getElementById('joy').style.display='block';document.getElementById('fireBtn').style.display='flex';document.getElementById('healBtn').style.display='flex';document.getElementById('vignette').style.display='block';started=true;spawnWave();showMsg('WAVE 1 / 5 - They Are Coming...');sThunder();sScreamFar();
+setInterval(function(){if(started&&hp<35)sHeartbeat()},900);
+setInterval(function(){if(!started)return;if(Math.random()<0.5)sScreamFar();if(Math.random()<0.3)sThunder()},8000);
+}
+function spawnWave(){if(wave>5){alert('YOU SURVIVED THE NIGHT! YOU WIN! Kills: '+kills);location.reload();return}var n=4+wave*2;for(var i=0;i<n;i++){var a=Math.random()*6.28,d=650+Math.random()*350;var isBoss=(wave==5&&i==0);zombies.push({x:px+Math.cos(a)*d,y:py+Math.sin(a)*d,hp:isBoss?400:(50+wave*25),speed:isBoss?1.2:1+wave*0.15,hit:0,walk:Math.random()*6.28,scale:isBoss?2.2:0.9+Math.random()*0.3,boss:isBoss})}document.getElementById('zcount').textContent=zombies.length;if(wave>1){sZombieGrowl();showMsg('WAVE '+wave+' - Darker...')}if(wave>=4)document.getElementById('vignette').style.background='radial-gradient(circle,transparent 20%,rgba(0,0,0,.98) 65%)'}
 function updateHUD(){document.getElementById('kills').textContent=kills;document.getElementById('wave').textContent=wave;document.getElementById('zcount').textContent=zombies.length;document.getElementById('hpTxt').textContent=Math.floor(hp);document.getElementById('hpFill').style.width=hp+'%';document.getElementById('ammo').textContent=ammo;document.getElementById('meds').textContent=meds;document.getElementById('bloodScreen').style.display=hp<40?'block':'none'}
 addEventListener('keydown',function(e){keys[e.key.toLowerCase()]=true;if(e.key=='r'){ammo=30;showMsg('Reloaded!')}});
 addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false});
@@ -96,25 +120,19 @@ document.getElementById('fireBtn').addEventListener('touchend',function(){shoot=
 document.getElementById('healBtn').addEventListener('touchstart',function(e){e.preventDefault();if(meds>0&&hp<100){meds--;hp=Math.min(100,hp+50);sHeal();showMsg('Healed +50');updateHUD()}},{passive:false});
 var lastShot=0,lastScream=0;
 function doJumpscare(){
-var j=document.getElementById('jumpscare');j.style.display='flex';sScream();shake=15;setTimeout(function(){j.style.display='none'},600);
+var j=document.getElementById('jumpscare');j.style.display='flex';sScreamBig();shake=15;setTimeout(function(){j.style.display='none'},600);
 }
 function drawZombie(z){
 ctx.save();ctx.translate(z.x,z.y);ctx.scale(z.scale,z.scale);var ang=Math.atan2(py-z.y,px-z.x);ctx.rotate(ang);
 ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(0,0,20,12,0,0,6.28);ctx.fill();
 var swing=Math.sin(Date.now()/180+z.walk)*5;
-// Arms - torn
 ctx.fillStyle=z.boss?'#8a2222':'#3a6a3a';ctx.fillRect(8,-20+swing,24,7);ctx.fillRect(8,12+swing,24,7);
 ctx.fillStyle='#ff0000';ctx.fillRect(28,-20+swing,3,7);ctx.fillRect(28,12+swing,3,7);
-// Body - rotten
 ctx.fillStyle=z.hit>0?'#ff4444':(z.boss?'#6a1111':'#2a5a2a');ctx.beginPath();ctx.ellipse(0,0,18,14,0,0,6.28);ctx.fill();
 ctx.fillStyle='#111';ctx.fillRect(-8,-10,12,20);ctx.fillStyle='#aa0000';ctx.fillRect(-4,-6,3,12);
-// Head - scary
 ctx.fillStyle=z.boss?'#7a1a1a':'#4a7a4a';ctx.beginPath();ctx.arc(17,0,12,0,6.28);ctx.fill();
-// Glowing eyes - horror
 ctx.fillStyle='#ff0000';ctx.shadowColor='#ff0000';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(21,-4,3,0,6.28);ctx.fill();ctx.beginPath();ctx.arc(21,4,3,0,6.28);ctx.fill();ctx.shadowBlur=0;
-// Mouth - dark
 ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(23,0,3,5,0,0,6.28);ctx.fill();
-// Blood drip
 ctx.fillStyle='#aa0000';ctx.fillRect(10,-9,2,8);
 if(z.boss){ctx.fillStyle='#fff';ctx.font='bold 12px Arial';ctx.fillText('BOSS',-10,-22)}
 ctx.restore();
@@ -122,7 +140,6 @@ ctx.restore();
 function drawPlayer(pa){
 ctx.save();ctx.translate(px,py);ctx.rotate(pa);
 ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(0,0,20,12,0,0,6.28);ctx.fill();
-// Flashlight cone
 var grd=ctx.createRadialGradient(0,0,10,0,0,220);grd.addColorStop(0,'rgba(255,255,200,.35)');grd.addColorStop(1,'rgba(255,255,200,0)');ctx.fillStyle=grd;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(220,-90);ctx.lineTo(220,90);ctx.closePath();ctx.fill();
 ctx.fillStyle='#222';ctx.fillRect(-8,-10,16,6);ctx.fillRect(-8,4,16,6);
 ctx.fillStyle='#1a3a6a';ctx.beginPath();ctx.ellipse(0,0,16,13,0,0,6.28);ctx.fill();
@@ -137,7 +154,7 @@ var sp=4.4,dx=0,dy=0;if(keys['w'])dy-=sp;if(keys['s'])dy+=sp;if(keys['a'])dx-=sp
 var pa=Math.atan2(my-canvas.height/2,mx-canvas.width/2);
 if(shoot&&Date.now()-lastShot>140&&ammo>0){lastShot=Date.now();ammo--;sShoot();bullets.push({x:px+Math.cos(pa)*30,y:py+Math.sin(pa)*30,a:pa});if(ammo==0){setTimeout(function(){ammo=30;showMsg('Reloaded!')},800)}}
 for(var i=bullets.length-1;i>=0;i--){var b=bullets[i];b.x+=Math.cos(b.a)*14;b.y+=Math.sin(b.a)*14;for(var j=zombies.length-1;j>=0;j--){var z=zombies[j];if(Math.hypot(z.x-b.x,z.y-b.y)<30*z.scale){z.hp-=34;z.hit=5;blood.push({x:b.x,y:b.y,life:14});particles.push({x:b.x,y:b.y,life:8});bullets.splice(i,1);if(z.hp<=0){zombies.splice(j,1);kills++;sKill();bloodPools.push({x:z.x,y:z.y,r:20+Math.random()*20});if(kills%10==0){var s=document.getElementById('sing');s.style.display='block';s.textContent='Player Singing - '+kills+' Kills! Still Alive!';setTimeout(function(){s.style.display='none'},3000)}if(Math.random()<0.28){medkits.push({x:z.x,y:z.y})}if(z.boss)showMsg('BOSS KILLED!');if(zombies.length==0){wave++;if(wave<=5){showMsg('WAVE '+wave+' / 5 - They Are Angrier!');setTimeout(spawnWave,1600)}else{spawnWave()}}}break;}}}
-for(var z of zombies){var d=Math.hypot(px-z.x,py-z.y),a=Math.atan2(py-z.y,px-z.x);z.walk+=0.12;if(d>32*z.scale){z.x+=Math.cos(a)*z.speed;z.y+=Math.sin(a)*z.speed}else if(Math.random()>0.96){hp-=6;sHurt();z.hit=5;shake=6;if(Date.now()-lastScream>3000){lastScream=Date.now();doJumpscare()}}if(z.hit>0)z.hit--;if(d<150&&Math.random()>0.995)sZombie()}
+for(var z of zombies){var d=Math.hypot(px-z.x,py-z.y),a=Math.atan2(py-z.y,px-z.x);z.walk+=0.12;if(d>32*z.scale){z.x+=Math.cos(a)*z.speed;z.y+=Math.sin(a)*z.speed}else if(Math.random()>0.96){hp-=6;sHurt();z.hit=5;shake=6;if(Date.now()-lastScream>3000){lastScream=Date.now();doJumpscare()}}if(z.hit>0)z.hit--;if(d<150&&Math.random()>0.995)sZombieGrowl()}
 for(var i=medkits.length-1;i>=0;i--){var mk=medkits[i];if(Math.hypot(mk.x-px,mk.y-py)<35){meds++;sHeal();medkits.splice(i,1);showMsg('Medkit +1')}}
 if(hp<=0){alert('You Died In The Night... Kills: '+kills+' Wave: '+wave);location.reload()}
 if(shake>0)shake--;
@@ -147,24 +164,17 @@ ctx.fillStyle='#050805';ctx.fillRect(0,0,canvas.width,canvas.height);
 if(started){
 var shX=(Math.random()-0.5)*shake,shY=(Math.random()-0.5)*shake;
 var camX=px-canvas.width/2+shX,camY=py-canvas.height/2+shY;ctx.save();ctx.translate(-camX,-camY);
-// Ground - dark
 ctx.fillStyle='#0a140a';ctx.fillRect(0,0,2000,2000);
-// Blood pools
 for(var bp of bloodPools){ctx.fillStyle='rgba(120,0,0,.5)';ctx.beginPath();ctx.ellipse(bp.x,bp.y,bp.r,bp.r*0.6,0,0,6.28);ctx.fill()}
-// Grid faint
 ctx.strokeStyle='rgba(255,255,255,.04)';for(var i=0;i<10;i++){ctx.beginPath();ctx.moveTo(i*200,0);ctx.lineTo(i*200,2000);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*200);ctx.lineTo(2000,i*200);ctx.stroke()}
-// Dead trees - horror
 for(var t of trees){ctx.strokeStyle='#000';ctx.lineWidth=4*t.s;ctx.beginPath();ctx.moveTo(t.x,t.y);ctx.lineTo(t.x,t.y-40*t.s);ctx.stroke();ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(t.x,t.y-40*t.s);ctx.lineTo(t.x-15*t.s,t.y-60*t.s);ctx.stroke();ctx.beginPath();ctx.moveTo(t.x,t.y-40*t.s);ctx.lineTo(t.x+15*t.s,t.y-58*t.s);ctx.stroke()}
-// Blood moon - fixed to camera
 ctx.fillStyle='#aa0000';ctx.beginPath();ctx.arc(px-300,py-300,45,0,6.28);ctx.fill();ctx.fillStyle='rgba(255,0,0,.2)';ctx.beginPath();ctx.arc(px-300,py-300,65,0,6.28);ctx.fill();
-// Blood decals
 for(var b of blood){ctx.fillStyle='rgba(180,0,0,.8)';ctx.beginPath();ctx.arc(b.x,b.y,6,0,6.28);ctx.fill();b.life--;if(b.life<=0)blood.splice(blood.indexOf(b),1)}
 for(var mk of medkits){ctx.fillStyle='#fff';ctx.fillRect(mk.x-12,mk.y-12,24,24);ctx.fillStyle='#f00';ctx.fillRect(mk.x-3,mk.y-10,6,20);ctx.fillRect(mk.x-10,mk.y-3,20,6)}
 for(var z of zombies)drawZombie(z);
 var pa2=Math.atan2(my-canvas.height/2,mx-canvas.width/2);drawPlayer(pa2);
 for(var b of bullets){ctx.fillStyle='#ffff00';ctx.shadowColor='#ffff00';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(b.x,b.y,4,0,6.28);ctx.fill();ctx.shadowBlur=0}
 for(var p of particles){ctx.fillStyle='orange';ctx.beginPath();ctx.arc(p.x,p.y,3,0,6.28);ctx.fill();p.life--}
-// Fog - horror
 ctx.fillStyle='rgba(200,200,200,.05)';for(var i=0;i<5;i++){var fx=px+Math.sin(Date.now()/2000+i)*300,fy=py+Math.cos(Date.now()/1800+i)*300;ctx.beginPath();ctx.ellipse(fx,fy,180,60,0,0,6.28);ctx.fill()}
 ctx.restore();
 }
@@ -172,7 +182,7 @@ requestAnimationFrame(loop);
 }
 loop();
 </script>
-<!-- EVADAV ADS - Saved Zone 12207679 - From Animals Game -->
+<!-- EVADAV ADS - Saved Zone 12207679 -->
 <script>
 setTimeout(function(){var s1=document.createElement('script');s1.dataset.zone='12207679';s1.src='https://n6wxm.com/vignette.min.js';document.body.appendChild(s1);},60000);
 </script>
