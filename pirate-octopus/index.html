@@ -22,7 +22,7 @@ canvas{flex:1;width:100%;display:block;touch-action:none}
 #banner span{background:#FFD700;color:#000;padding:8px 18px;border-radius:25px;font-weight:900;font-size:17px;display:none}
 #topBtns{position:absolute;top:72px;right:8px;display:flex;gap:6px;z-index:20}
 .miniBtn{width:40px;height:40px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.6);color:#fff;font-size:18px;cursor:pointer}
-#controls{position:absolute;bottom:0;left:0;right:0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:30;background:linear-gradient(transparent,rgba(0,0,0,.45))}
+#controls{position:absolute;bottom:0;left:0;right:0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:30;background:linear-gradient(transparent,rgba(0,0,0,.45));direction:ltr;}
 .btn{width:72px;height:72px;min-width:72px;border-radius:50%;border:3px solid #fff;background:#2196F3;color:#fff;font-size:30px;display:flex;justify-content:center;align-items:center;box-shadow:0 4px 0 #1565C0;cursor:pointer;user-select:none}
 .btn:active{transform:translateY(3px)}
 #collectBtn{width:120px;height:62px;border-radius:25px;background:#FFC107;color:#000;font-size:18px;font-weight:900}
@@ -148,38 +148,29 @@ if(treasureInLevel>=cur().goal){ levelComplete(); return true; }
 updateHUD(); return false;
 }
 
-// ===== رسم القرصان الحقيقي - مش سمايل =====
+// ===== رسم القرصان الحقيقي - صغير - مش سمايل =====
 function drawPirate(x,y){
 let now=Date.now(); let prot = now-lastHit<1200;
 if(prot && Math.floor(now/150)%2===0) return;
-ctx.save(); ctx.translate(x,y);
-// رجلين
+ctx.save(); ctx.translate(x,y+18); ctx.scale(0.62,0.62);
 ctx.fillStyle='#3B2F2F'; ctx.fillRect(-18,38,14,28); ctx.fillRect(6,38,14,28);
 ctx.fillStyle='#000'; ctx.fillRect(-20,62,18,8); ctx.fillRect(4,62,18,8);
-// جسم - قميص مخطط
 ctx.fillStyle='#fff'; ctx.fillRect(-28,0,56,42);
 ctx.fillStyle='#D32F2F'; for(let i=0;i<4;i++) ctx.fillRect(-28,4+i*10,56,4);
 ctx.fillStyle='#5D4037'; ctx.fillRect(-30,32,60,10);
 ctx.fillStyle='#FFD700'; ctx.fillRect(-6,32,12,10);
-// يدين
 ctx.fillStyle='#FFCC99'; ctx.beginPath(); ctx.arc(-34,20,9,0,7); ctx.fill(); ctx.beginPath(); ctx.arc(34,20,9,0,7); ctx.fill();
-// سيف
 ctx.save(); ctx.translate(38,10); ctx.rotate(0.4); ctx.fillStyle='#B0BEC5'; ctx.fillRect(-2,-30,4,36); ctx.fillStyle='#FFD700'; ctx.fillRect(-10,4,20,4); ctx.restore();
-// راس
 ctx.fillStyle='#FFCC99'; ctx.beginPath(); ctx.arc(0,-22,22,0,7); ctx.fill();
-// لحية سوداء
 ctx.fillStyle='#1A1A1A'; ctx.beginPath(); ctx.arc(0,-8,18,0,Math.PI); ctx.fill(); ctx.fillRect(-18,-10,36,8);
-// عين + رقعة عين
 ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(-8,-26,3,0,7); ctx.fill();
 ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(8,-26,8,0,7); ctx.fill();
 ctx.strokeStyle='#000'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(8,-34); ctx.lineTo(18,-42); ctx.stroke();
-// قبعة قرصان
 ctx.fillStyle='#111'; ctx.beginPath(); ctx.ellipse(0,-44,34,10,0,0,7); ctx.fill();
 ctx.fillStyle='#111'; ctx.beginPath(); ctx.moveTo(-22,-44); ctx.quadraticCurveTo(0,-78,22,-44); ctx.closePath(); ctx.fill();
 ctx.fillStyle='#fff'; ctx.font='bold 14px Arial'; ctx.fillText('☠',-7,-48);
 ctx.restore();
 }
-// ===== رسم قرش حقيقي =====
 function drawShark(x,y,flip){
 ctx.save(); ctx.translate(x,y); ctx.scale(flip?-1:1,1);
 ctx.fillStyle='#607D8B'; ctx.beginPath(); ctx.ellipse(0,0,55,22,0,0,7); ctx.fill();
@@ -190,7 +181,6 @@ ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(32,-6,3,0,7); ctx.fill();
 ctx.fillStyle='#fff'; for(let i=0;i<4;i++){ ctx.beginPath(); ctx.moveTo(-35+i*12,12); ctx.lineTo(-30+i*12,18); ctx.lineTo(-25+i*12,12); ctx.closePath(); ctx.fill(); }
 ctx.restore();
 }
-// ===== رسم أخطبوط حقيقي =====
 function drawOctopus(x,y,scared){
 ctx.save(); ctx.translate(x,y);
 let col = scared ? '#CE93D8' : '#AB47BC';
@@ -202,7 +192,6 @@ ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(-12,-18,3,0,7); ctx.fill(); ctx.b
 if(scared){ ctx.fillStyle='#000'; ctx.font='bold 16px Arial'; ctx.fillText('هرب!',-18,-45); }
 ctx.restore();
 }
-// ===== رسم العناصر - مش سمايلات صغيرة =====
 function drawItem(it){
 ctx.save(); ctx.translate(it.x,it.y); ctx.rotate(Math.sin(it.rot+Date.now()/300)*0.2);
 if(it.type.e==='coin'){ ctx.fillStyle='#FFD700'; ctx.beginPath(); ctx.arc(0,0,18,0,7); ctx.fill(); ctx.strokeStyle='#B8860B'; ctx.lineWidth=3; ctx.stroke(); ctx.fillStyle='#B8860B'; ctx.font='bold 18px Arial'; ctx.fillText('$',-5,6); }
@@ -222,32 +211,24 @@ if(level===4) ctx.fillStyle='#4a5a7a'; else ctx.fillStyle='#4db8ff';
 ctx.fillRect(0,0,480,380);
 ctx.fillStyle= level===4 ? '#1a3a5a' : '#1e90ff'; ctx.fillRect(0,380,480,320);
 if(level===4){ ctx.fillStyle='#fff'; ctx.font='28px Arial'; ctx.fillText('⛈',80,80); ctx.fillText('⛈',300,70); }
-// سفينة خشبية
 ctx.fillStyle='#6D4C41'; ctx.fillRect(20,340,440,60);
 ctx.fillStyle='#4E342E'; ctx.fillRect(20,400,440,18);
 ctx.fillStyle='#8D6E63'; ctx.fillRect(60,300,10,50); ctx.fillRect(410,300,10,50);
-// صندوق كنز
 ctx.fillStyle='#FFD700'; ctx.fillRect(40,310,44,30); ctx.fillStyle='#B8860B'; ctx.fillRect(40,322,44,6);
-// القرصان الحقيقي
 drawPirate(playerX,300);
-// صندوق ثاني + برميل
 ctx.fillStyle='#8D6E63'; ctx.beginPath(); ctx.ellipse(415,330,20,18,0,0,7); ctx.fill();
-// القروش في المي - ديكور + قفز تحدي
 sharks.forEach(s=>{
 s.x+=s.dir*(1.8+level*0.3);
 if(s.x>400) s.dir=-1; if(s.x<60) s.dir=1;
 drawShark(s.x,s.y,s.dir>0?false:true);
-// كل 4-6 ثواني قرش بيقفز!
 if(Math.random()<0.004 && jumpSharks.length<1){ jumpSharks.push({x:s.x, y:560, vy:-13, vx:(playerX-s.x)*0.02}); soundJump(); showBanner('🦈 القرش بيقفز!'); }
 });
-// قفز القرش - هاد هو التحدي!
 for(let i=jumpSharks.length-1;i>=0;i--){
 let j=jumpSharks[i]; j.y+=j.vy; j.vy+=0.7; j.x+=j.vx;
 drawShark(j.x,j.y,1);
 if(j.y>290 && j.y<360 && Math.abs(j.x-playerX)<55){ takeDamage(); jumpSharks.splice(i,1); continue; }
 if(j.y>580) jumpSharks.splice(i,1);
 }
-// الأخطبوط
 if(octo.active){
 let scared = now < octo.scaredUntil;
 octo.x += octo.dir * (scared ? -3.5 : 1.6 + level*0.25);
@@ -309,4 +290,4 @@ function showMonetagAdOnLose(){ loseCount++; if(loseCount%2===0) loadMonetagAd()
 setTimeout(function(){ var s1=document.createElement('script'); s1.dataset.zone='12207679'; s1.src='https://n6wxm.com/vignette.min.js'; document.body.appendChild(s1); monetagLoaded=true; },60000);
 </script>
 </body>
-</html>
+  </html>
