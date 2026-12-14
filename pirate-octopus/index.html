@@ -1,1 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>لعبة القرصان - الأخطبوط 🐙🏴‍☠️ - Monetag Zone 12207679</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{background:#0a2a4d;font-family:Arial,sans-serif;overflow:hidden;display:flex;justify-content:center;align-items:center;height:100vh}
+  #gameWrap{position:relative;width:100%;max-width:480px;height:100vh;max-height:800px;overflow:hidden}
+  canvas{width:100%;height:100%;display:block}
+  #hud{position:absolute;top:0;left:0;right:0;padding:8px;display:flex;justify-content:space-between;align-items:center;z-index:10;pointer-events:none}
+  .pill{background:rgba(0,0,0,.6);color:#fff;padding:6px 12px;border-radius:20px;font-weight:900;font-size:17px}
+  .pill span{color:#FFD700}
+  #levelBanner{position:absolute;top:90px;left:0;right:0;text-align:center;z-index:15;pointer-events:none}
+  #levelBanner span{background:#FFD700;color:#000;padding:8px 22px;border-radius:25px;font-weight:900;font-size:19px;display:none}
+  #treasureBar{position:absolute;top:52px;left:12px;right:12px;height:18px;background:rgba(0,0,0,.5);border-radius:20px;overflow:hidden;z-index:10;border:2px solid #fff}
+  #treasureFill{height:100%;width:0%;background:linear-gradient(90deg,#FFD700,#FF8C00);transition:width .3s}
+  #treasureText{position:absolute;top:54px;left:0;right:0;text-align:center;color:#fff;font-weight:900;font-size:12px;z-index:11;text-shadow:1px 1px 2px #000}
+  #octoWarn{position:absolute;top:78px;left:0;right:0;text-align:center;z-index:14;pointer-events:none;display:none}
+  #octoWarn span{background:#E040FB;color:#fff;padding:5px 16px;border-radius:20px;font-weight:900;font-size:15px}
+  #topBtns{position:absolute;top:76px;right:10px;display:flex;gap:8px;z-index:20}
+  .miniBtn{width:42px;height:42px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.6);color:#fff;font-size:20px;cursor:pointer}
+  #controls{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:space-between;padding:0 12px;z-index:10}
+  .btn{width:70px;height:70px;border-radius:50%;border:3px solid #fff;background:#2196F3;color:#fff;font-size:32px;display:flex;justify-content:center;align-items:center;box-shadow:0 4px 0 #1565C0;cursor:pointer}
+  #collectBtn{width:115px;border-radius:25px;background:#FFC107;color:#000;font-size:20px;font-weight:900}
+  #overlay{position:absolute;inset:0;background:linear-gradient(#1e90ff,#0a2a4d);display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;text-align:center;padding:18px;z-index:30;overflow-y:auto}
+  #overlay h1{font-size:34px;color:#FFD700}
+  #overlay img{width:92%;max-width:360px;border-radius:16px;border:4px solid #FFD700;margin:10px 0}
+  .playBtn{background:#FFD700;color:#000;border:none;padding:14px 34px;font-size:22px;font-weight:900;border-radius:30px;cursor:pointer;box-shadow:0 5px 0 #B8860B;margin-top:8px}
+  .levelList{background:rgba(255,255,255,.15);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.7;text-align:right;width:100%;max-width:370px}
+  .hidden{display:none!important}
+  .overlayEnd{position:absolute;inset:0;background:rgba(0,0,0,.82);display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;text-align:center;padding:20px;z-index:30}
+</style>
+</head>
+<body>
+<div id="gameWrap">
+  <canvas id="game" width="480" height="800"></canvas>
+  <div id="hud"><div class="pill">🪙 <span id="score">0</span> &nbsp; ❤️ <span id="lives">3</span> &nbsp; 💎 <span id="gems">0</span></div><div class="pill">⭐ المرحلة <span id="level">1</span> / 5</div></div>
+  <div id="treasureBar"><div id="treasureFill"></div></div>
+  <div id="treasureText">الكنز: <span id="treasurePct">0%</span> - <span id="goalText">جمع 15</span></div>
+  <div id="octoWarn"><span>🐙 احذر! الأخطبوط بيطخ حبر!</span></div>
+  <div id="topBtns"><button class="miniBtn" id="soundBtn" onclick="toggleSound()">🔊</button><button class="miniBtn" id="musicBtn" onclick="toggleMusic()">🎵</button></div>
+  <div id="levelBanner"><span id="levelBannerText">المرحلة 2</span></div>
+  <div id="controls"><div class="btn" id="leftBtn">◀</div><div class="btn" id="collectBtn">🧺 جمع</div><div class="btn" id="rightBtn">▶</div></div>
+  <div id="overlay">
+    <h1>🏴‍☠️ لعبة القرصان 🐙</h1>
+    <p style="font-size:15px">جمع الكنز - اهرب من القرش والأخطبوط!</p>
+    <img src="pirate.jpg" onerror="this.style.display='none'">
+    <div class="levelList"><b>🏆 المراحل - 5 مراحل:</b><br>⭐ المرحلة 1: 15 ذهبة - قرش واحد<br>⭐⭐ المرحلة 2: 20 ذهبة - قرش أسرع + قنابل<br>🐙 المرحلة 3: 25 ذهبة - <b>يظهر الأخطبوط!</b> بيطخ حبر + قرشين!<br>⛈️ المرحلة 4: 30 ذهبة - عاصفة + أخطبوط أسرع!<br>👑 المرحلة 5: 40 ذهبة - قرشين + أخطبوط + الكنز الكبير!<br><b>💡 سر:</b> جمع 5 جواهر ورا بعض = الأخطبوط بيهرب 5 ثواني!<br><b>💰 Monetag + Evadav Ads ON - Zone 12207679</b></div>
+    <button class="playBtn" onclick="startGame()">▶ العب الآن!</button>
+    <p style="font-size:13px;margin-top:8px;opacity:.8">Fun Games Hub</p>
+  </div>
+  <div id="overlayWin" class="hidden overlayEnd"><h1 style="font-size:36px;color:#FFD700">🎉 فتحت الكنز الكبير!</h1><p style="font-size:50px">👑💰🐙</p><p id="winText" style="font-size:20px;margin:12px 0"></p><button class="playBtn" onclick="startGame()">🔄 العب مرة ثانية</button></div>
+  <div id="overlayLose" class="hidden overlayEnd"><h1 style="font-size:36px;color:#ff5252">🦈🐙 مسكوك!</h1><p id="loseText" style="font-size:20px;margin:12px 0"></p><button class="playBtn" onclick="startGame()">🔄 حاول مرة ثانية</button></div>
+  <div id="overlayNext" class="hidden overlayEnd"><h1 id="nextTitle" style="font-size:32px;color:#FFD700">خلصت المرحلة!</h1><p id="nextText" style="font-size:19px;margin:12px 0"></p><button class="playBtn" onclick="nextLevel()">➡️ المرحلة اللي بعدها</button></div>
+</div>
 
+<script>
+const canvas=document.getElementById('game'), ctx=canvas.getContext('2d');
+let score=0,lives=3,level=1,treasure=0,treasureInLevel=0,gems=0,gemsStreak=0,gameOn=false,items=[],inks=[],sharks=[],playerX=240;
+let octo={x:240,dir:1,active:false,scaredUntil:0,shootTimer:0};
+let soundOn=true, musicOn=true, audioCtx=null, musicTimer=null, musicStep=0;
+function getAudio(){ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); return audioCtx; }
+function playTone(freq,dur,type='sine',vol=0.25,slideTo=null){ if(!soundOn) return; try{ const a=getAudio(),o=a.createOscillator(),g=a.createGain(); o.type=type; o.frequency.setValueAtTime(freq,a.currentTime); if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,a.currentTime+dur); g.gain.setValueAtTime(vol,a.currentTime); g.gain.exponentialRampToValueAtTime(0.01,a.currentTime+dur); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime+dur);}catch(e){} }
+function soundCoin(){ playTone(1320,0.12,'sine',0.3); setTimeout(()=>playTone(1760,0.18,'sine',0.3),70); }
+function soundGem(){ playTone(880,0.1,'triangle',0.3); setTimeout(()=>playTone(1100,0.1,'triangle',0.3),60); setTimeout(()=>playTone(1400,0.2,'triangle',0.3),120); }
+function soundShark(){ playTone(180,0.5,'sawtooth',0.4,60); setTimeout(()=>playTone(120,0.4,'sawtooth',0.3,50),100); }
+function soundBomb(){ playTone(200,0.4,'square',0.3,40); }
+function soundOcto(){ playTone(300,0.15,'sine',0.35,500); setTimeout(()=>playTone(280,0.15,'sine',0.35,480),150); setTimeout(()=>playTone(250,0.2,'sine',0.3,400),300); }
+function soundInk(){ playTone(500,0.25,'sine',0.25,150); }
+function soundWin(){ [523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>playTone(f,0.25,'triangle',0.35),i*130)); }
+function soundLevelUp(){ [523,784,1046].forEach((f,i)=>setTimeout(()=>playTone(f,0.2,'sine',0.3),i*100)); }
+const seaMelody=[392,392,392,523,659,659,523,392,330,330,330,440,523,440,330,262,392,392,392,523,659,784,659,523,440,523,659,784,880,784,659,523];
+function playMusicStep(){ if(!musicOn||!gameOn) return; const note=seaMelody[musicStep%seaMelody.length]; musicStep++; try{ const a=getAudio(),o=a.createOscillator(),g=a.createGain(),o2=a.createOscillator(),g2=a.createGain(); o.type='triangle'; o.frequency.value=note; g.gain.value=0.11; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime+0.28); o2.type='sine'; o2.frequency.value=note/2; g2.gain.value=0.07; o2.connect(g2); g2.connect(a.destination); o2.start(); o2.stop(a.currentTime+0.28);}catch(e){} }
+function startMusic(){ stopMusic(); musicTimer=setInterval(playMusicStep,300); }
+function stopMusic(){ if(musicTimer) clearInterval(musicTimer); musicTimer=null; }
+function toggleSound(){ soundOn=!soundOn; document.getElementById('soundBtn').textContent=soundOn?'🔊':'🔇'; if(soundOn) soundCoin(); }
+function toggleMusic(){ musicOn=!musicOn; document.getElementById('musicBtn').textContent=musicOn?'🎵':'🔕'; if(musicOn&&gameOn) startMusic(); else stopMusic(); }
+const LEVELS=[
+  {goal:15,speed:1.0,sharks:1,octo:false,name:'المرحلة 1 - البحر الهادئ',desc:'سهلة! قرش واحد بطيء'},
+  {goal:20,speed:1.4,sharks:1,octo:false,name:'المرحلة 2 - القرش الغاضب!',desc:'قرش أسرع + قنابل!'},
+  {goal:25,speed:1.8,sharks:2,octo:true,name:'المرحلة 3 - الأخطبوط ظهر! 🐙',desc:'الأخطبوط بيطخ حبر! احذر!'},
+  {goal:30,speed:2.2,sharks:2,octo:true,name:'المرحلة 4 - العاصفة! ⛈️',desc:'عاصفة + أخطبوط أسرع!'},
+  {goal:40,speed:2.6,sharks:2,octo:true,name:'المرحلة 5 - الكنز الكبير 👑',desc:'قرشين + أخطبوط + الكنز!'}
+];
+function currentLevel(){ return LEVELS[level-1]; }
+function showBanner(txt){ const b=document.getElementById('levelBannerText'); b.textContent=txt; b.style.display='inline-block'; setTimeout(()=>b.style.display='none',2400); }
+function startGame(){ score=0;lives=3;level=1;treasure=0;treasureInLevel=0;gems=0;gemsStreak=0;items=[];inks=[];playerX=240; setupEnemies(); ['overlay','overlayWin','overlayLose','overlayNext'].forEach(id=>document.getElementById(id).classList.add('hidden')); gameOn=true; updateHUD(); showBanner('🏴‍☠️ '+currentLevel().name); if(musicOn) startMusic(); requestAnimationFrame(loop); }
+function setupEnemies(){ sharks=[]; for(let i=0;i<currentLevel().sharks;i++) sharks.push({x:80+i*140,dir:i%2?1:-1}); octo.active=currentLevel().octo; octo.x=240; octo.dir=1; octo.shootTimer=0; octo.scaredUntil=0; document.getElementById('octoWarn').style.display = octo.active ? 'block' : 'none'; if(octo.active) setTimeout(()=>{document.getElementById('octoWarn').style.display='none'},3000); }
+function nextLevel(){ document.getElementById('overlayNext').classList.add('hidden'); level++; treasureInLevel=0; items=[]; inks=[]; setupEnemies(); gameOn=true; updateHUD(); showBanner('⭐ '+currentLevel().name); if(octo.active) soundOcto(); showMonetagAd(); if(musicOn) startMusic(); requestAnimationFrame(loop); }
+function updateHUD(){ document.getElementById('score').textContent=score; document.getElementById('lives').textContent=lives; document.getElementById('gems').textContent=gems; document.getElementById('level').textContent=level; let goal=currentLevel().goal; let pct=Math.min(100,Math.floor(treasureInLevel/goal*100)); document.getElementById('treasureFill').style.width=pct+'%'; document.getElementById('treasurePct').textContent=pct+'%'; document.getElementById('goalText').textContent=`جمع ${goal} للمرحلة ${level<5?level+1:'الأخيرة'}`; }
+function spawnItem(){ const L=currentLevel(); const types=[{e:'🪙',pts:10},{e:'💎',pts:30},{e:'💜',pts:50},{e:'🦈',pts:0,bad:true},{e:'💣',pts:0,bad:true}]; let t=types[0]; let r=Math.random(); if(r<0.55) t=types[0]; else if(r<0.75) t=types[1]; else if(r<0.85) t=types[2]; else if(r<0.93) t=types[3]; else t=types[4]; items.push({x:Math.random()*400+40,y:-20,type:t,speed:(2+level*0.5)*L.speed+Math.random()*1.5}); }
+setInterval(()=>{ if(gameOn) spawnItem(); },480);
+function loop(){
+  if(!gameOn) return; const L=currentLevel(); const now=Date.now();
+  ctx.clearRect(0,0,480,800);
+  if(level===4){ ctx.fillStyle='#4a5a7a'; ctx.fillRect(0,0,480,440); } else { ctx.fillStyle='#4db8ff'; ctx.fillRect(0,0,480,440); }
+  ctx.fillStyle= level===4 ? '#1a3a5a' : '#1e90ff'; ctx.fillRect(0,440,480,360);
+  ctx.fillStyle='#FFD54F'; ctx.beginPath(); ctx.ellipse(420,450,70,18,0,0,Math.PI*2); ctx.fill();
+  ctx.font='28px Arial'; ctx.fillText('🌴',390,440); ctx.fillText('🌴',430,430);
+  if(level===4){ ctx.font='30px Arial'; ctx.fillText('⛈️',100,100); ctx.fillText('⚡',300,80); }
+  ctx.fillStyle='#8D6E63'; ctx.fillRect(40,380,400,70); ctx.fillStyle='#5D4037'; ctx.fillRect(40,450,400,25);
+  ctx.fillStyle='#fff'; ctx.fillRect(180,150,90,180); ctx.fillStyle='#D32F2F'; ctx.fillRect(270,150,80,180);
+  ctx.font='110px Arial'; ctx.fillText('🏴‍☠️', playerX-55, 380);
+  ctx.font='70px Arial'; ctx.fillText('🧺', playerX+30, 400);
+  ctx.font='46px Arial'; ctx.fillText('🦜', 60, 350);
+  ctx.font='58px Arial'; ctx.fillText('💰', 70, 450);
+  sharks.forEach(s=>{ s.x+=s.dir*(2.2+level*0.4); if(s.x>420) s.dir=-1; if(s.x<60) s.dir=1; ctx.font='95px Arial'; ctx.fillText('🦈', s.x-48, 700); });
+  if(octo.active){
+    const scared = now < octo.scaredUntil;
+    octo.x += octo.dir * (scared ? -3.5 : 1.8 + level*0.2);
+    if(octo.x>400) octo.dir=-1; if(octo.x<70) octo.dir=1;
+    ctx.font='95px Arial';
+    if(scared){ ctx.globalAlpha=0.5; ctx.fillText('😨', octo.x-48, 640); ctx.font='80px Arial'; ctx.fillText('🐙', octo.x-40, 660); ctx.globalAlpha=1; ctx.font='18px Arial'; ctx.fillStyle='#fff'; ctx.fillText('بيهرب!', octo.x-25, 590); }
+    else { ctx.fillText('🐙', octo.x-48, 660); }
+    octo.shootTimer++;
+    if(!scared && octo.shootTimer>110){ octo.shootTimer=0; soundOcto(); inks.push({x:octo.x, y:600, speed:2.5+level*0.3}); }
+  }
+  for(let i=inks.length-1;i>=0;i--){ let ink=inks[i]; ink.y -= ink.speed; ctx.font='36px Arial'; ctx.fillText('⚫', ink.x, ink.y); ctx.fillStyle='rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.arc(ink.x+18, ink.y-10, 22, 0, Math.PI*2); ctx.fill(); if(ink.y<430 && ink.y>360 && Math.abs(ink.x-playerX)<45){ lives--; gemsStreak=0; soundInk(); soundShark(); inks.splice(i,1); updateHUD(); if(lives<=0){ gameOver(false); return; } continue; } if(ink.y<300) inks.splice(i,1); }
+  for(let i=items.length-1;i>=0;i--){ let it=items[i]; it.y+=it.speed; ctx.font='42px Arial'; ctx.fillText(it.type.e, it.x, it.y); if(it.y>360 && it.y<430 && Math.abs(it.x-playerX)<55){ if(it.type.bad){ lives--; gemsStreak=0; soundShark(); if(it.type.e==='💣') soundBomb(); if(lives<=0){ gameOver(false); return; } } else { score+=it.type.pts; treasure++; treasureInLevel++; if(it.type.e==='🪙'){ soundCoin(); gemsStreak=0; } else { soundGem(); gems++; gemsStreak++; if(gemsStreak>=5 && octo.active){ octo.scaredUntil=Date.now()+5000; gemsStreak=0; showBanner('🐙 الأخطبوط هرب!'); soundWin(); } } if(treasureInLevel>=L.goal){ levelComplete(); return; } } items.splice(i,1); updateHUD(); continue; } if(it.y>800) items.splice(i,1); }
+  updateHUD(); requestAnimationFrame(loop);
+}
+function levelComplete(){ gameOn=false; stopMusic(); if(level===5){ soundWin(); document.getElementById('winText').textContent=`جمعت ${score} نقطة و ${gems} جوهرة! هزمت القرش والأخطبوط!`; document.getElementById('overlayWin').classList.remove('hidden'); showMonetagAd(); return; } soundLevelUp(); document.getElementById('nextTitle').textContent=`🎉 خلصت ${currentLevel().name}!`; document.getElementById('nextText').textContent=`نقاطك: ${score} - جواهر: ${gems} - جاهز للمرحلة ${level+1}؟ ${LEVELS[level].desc}`; document.getElementById('overlayNext').classList.remove('hidden'); }
+function gameOver(win){ gameOn=false; stopMusic(); if(!win){ soundShark(); document.getElementById('loseText').textContent=`وصلت للمرحلة ${level} - جمعت ${score} نقطة!`; document.getElementById('overlayLose').classList.remove('hidden'); showMonetagAdOnLose(); } }
+document.getElementById('leftBtn').addEventListener('click',()=>{playerX=Math.max(60,playerX-45)});
+document.getElementById('rightBtn').addEventListener('click',()=>{playerX=Math.min(420,playerX+45)});
+document.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft') playerX=Math.max(60,playerX-45); if(e.key==='ArrowRight') playerX=Math.min(420,playerX+45); });
+canvas.addEventListener('touchmove',e=>{ playerX=e.touches[0].clientX-canvas.getBoundingClientRect().left; playerX=playerX*480/canvas.getBoundingClientRect().width; });
+canvas.addEventListener('mousemove',e=>{ if(gameOn) playerX=(e.clientX-canvas.getBoundingClientRect().left)*480/canvas.getBoundingClientRect().width; });
+
+// ===== كود الاعلان - مأخوذ من لعبة الزومبي - Zone 12207679 =====
+var monetagLoaded = false;
+function loadMonetagAd(){
+  if(monetagLoaded) return; monetagLoaded = true;
+  var s1=document.createElement('script');
+  s1.dataset.zone='12207679';
+  s1.src='https://n6wxm.com/vignette.min.js';
+  document.body.appendChild(s1);
+  console.log('Monetag Ad Loaded - Zone 12207679 - Pirate Game');
+}
+function showMonetagAd(){
+  // اعلان لما تخلص مرحلة - نفس زون الزومبي
+  loadMonetagAd();
+}
+var loseCount = 0;
+function showMonetagAdOnLose(){
+  loseCount++;
+  if(loseCount % 2 === 0){ loadMonetagAd(); }
+}
+// نفس الزومبي بالضبط - بعد 60 ثانية بيشتغل الاعلان
+setTimeout(function(){
+  var s1=document.createElement('script');
+  s1.dataset.zone='12207679';
+  s1.src='https://n6wxm.com/vignette.min.js';
+  document.body.appendChild(s1);
+  monetagLoaded = true;
+},60000);
+// ===== نهاية كود الاعلان =====
+</script>
+</body>
+    </html>
