@@ -85,7 +85,8 @@ body::before{
 }
 .btn:active{transform:scale(.96)}
 .btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.ico{display:flex}
+.ico{display:flex;align-items:center}
+.ico svg[hidden]{display:none}
 .btn-primary{
   color:#2b1207;background:linear-gradient(160deg,#ffd27a,#ff8a5c 55%,#ff6b4a);
   box-shadow:0 10px 22px rgba(255,122,89,.34), inset 0 1px 0 rgba(255,255,255,.5);
@@ -106,7 +107,7 @@ body::before{
   animation:fadeUp .7s .32s both;
 }
 .board{
-  position:relative;width:100%;display:grid;grid-template-columns:repeat(4,1fr);
+  position:relative;isolation:isolate;width:100%;display:grid;grid-template-columns:repeat(4,1fr);
   grid-auto-rows:1fr;
   gap:10px;aspect-ratio:1/1;direction:ltr;
   border-radius:calc(var(--radius-l) - 6px);
@@ -117,6 +118,7 @@ body::before{
 .board:focus{outline:none}
 .board:focus-visible{outline:none}
 .cell-bg{
+  direction:ltr;
   background:linear-gradient(160deg,rgba(150,124,84,.22),rgba(150,124,84,.32));
   border-radius:var(--radius-s);
   box-shadow:inset 0 2px 4px rgba(103,80,50,.16);
@@ -137,15 +139,33 @@ body::before{
   direction:ltr;
 }
 .tile .face{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1%;width:100%;height:100%}
-.tile .art{display:flex;align-items:center;justify-content:center;width:76%;height:76%;filter:drop-shadow(0 2px 3px rgba(80,55,30,.28));transition:transform .2s var(--ease-pop)}
+.tile .art{display:flex;align-items:center;justify-content:center;width:74%;height:74%;filter:drop-shadow(0 2px 3px rgba(80,55,30,.28));transition:transform .2s var(--ease-pop)}
 .tile .art svg.pet{width:100%;height:100%;display:block;overflow:visible}
 .tile .num{font-size:calc(var(--w) * .175);font-variant-numeric:tabular-nums;letter-spacing:-.02em;opacity:.85;margin-top:-2%}
 .tile .face{gap:0}
 .tile.pop{z-index:5;animation:pop var(--dur-pop) var(--ease-pop)}
 .tile.merge{z-index:4;animation:bumpT .3s var(--ease-pop)}
-@keyframes pop{0%{transform:var(--pos) scale(.2);opacity:0}100%{transform:var(--pos) scale(1);opacity:1}}
-@keyframes bumpT{0%{transform:var(--pos) scale(1)}45%{transform:var(--pos) scale(1.14)}100%{transform:var(--pos) scale(1)}}
+/* scale-only keyframes: translate stays in the inline transform so both compose */
+@keyframes pop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes bumpT{0%{transform:scale(1)}45%{transform:scale(1.14)}100%{transform:scale(1)}}
 .tile.full{box-shadow:inset 0 -4px 0 rgba(0,0,0,.12), 0 0 0 2px rgba(255,208,90,.5), 0 0 26px rgba(255,208,90,.45)}
+.tile.dragging{transition:none;cursor:grabbing;box-shadow:0 18px 34px rgba(40,24,10,.42), 0 0 0 3px rgba(255,208,90,.85);filter:saturate(1.12) brightness(1.04)}
+.tile.tap .art{animation:tapBounce .36s var(--ease-pop)}
+@keyframes tapBounce{0%{transform:scale(1)}35%{transform:scale(1.18) rotate(-4deg)}70%{transform:scale(.96) rotate(2deg)}100%{transform:scale(1)}}
+.tile.tap{box-shadow:0 0 0 3px rgba(255,208,90,.9), 0 0 24px rgba(255,208,90,.5)}
+.cell-bg{transition:background .15s, box-shadow .15s, transform .15s}
+.cell-bg.hover-ok{background:linear-gradient(160deg,rgba(120,220,150,.55),rgba(90,200,120,.6));box-shadow:inset 0 0 0 2px rgba(70,190,110,.9), inset 0 2px 4px rgba(103,80,50,.1)}
+.cell-bg.hover-bad{background:linear-gradient(160deg,rgba(255,120,120,.42),rgba(230,80,80,.5));box-shadow:inset 0 0 0 2px rgba(210,70,70,.85)}
+.arena.drop-ok .board{box-shadow:var(--shadow-3), 0 0 0 3px rgba(110,220,150,.6), inset 0 2px 0 rgba(255,255,255,.75)}
+.arena.drop-bad .board{box-shadow:var(--shadow-3), 0 0 0 3px rgba(230,90,90,.6), inset 0 2px 0 rgba(255,255,255,.75)}
+.floatpts{
+  position:absolute;z-index:14;pointer-events:none;
+  transform:translateX(-50%);
+  font-family:var(--font-display);font-weight:800;font-size:calc(var(--cell, 60px) * .24);
+  color:#fff8e6;text-shadow:0 2px 6px rgba(60,30,0,.55);
+  animation:floatUp .7s ease-out forwards;white-space:nowrap;
+}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,6px) scale(.7)}25%{opacity:1;transform:translate(-50%,-4px) scale(1)}100%{opacity:0;transform:translate(-50%,-30px) scale(1)}}
 .image-note{font-size:.78rem;color:#b5abd2;text-align:center;margin:0;line-height:1.7;max-width:480px;align-self:center}
 .credit{font-size:.68rem;color:#7d7499;text-align:center;margin:-6px 0 0;line-height:1.6}
 
@@ -232,6 +252,9 @@ body::before{
     <button type="button" class="btn btn-primary" id="newGame">
       <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.6 6.5"/><path d="M20 4.5V11h-6.3"/></svg></span> إعادة البدء
     </button>
+    <button type="button" class="btn btn-ghost" id="soundBtn" aria-pressed="true" title="تشغيل/إيقاف الأصوات">
+      <span class="ico" aria-hidden="true" id="soundIco"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z" fill="currentColor" stroke="none"/><path class="wv wv1" d="M15.5 9a4 4 0 0 1 0 6"/><path class="wv wv2" d="M18.2 6.5a7.5 7.5 0 0 1 0 11"/></svg><svg class="mute" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></span><span id="soundLabel">الصوت</span>
+    </button>
     <span class="hint" id="hint">استخدم مفاتيح الأسهم أو اسحب بإصبعك</span>
   </div>
 
@@ -246,7 +269,7 @@ body::before{
     </div>
   </div>
 
-  <p class="image-note">طريقة اللعب: اضغط مرة واحدة على اللوحة لتفعيل لوحة المفاتيح، ثم حرّك البلاطات بمفاتيح الأسهم أو بالسحب على الهاتف، وكل بلاطتين متطابقتين تندمجان في حيوان أكبر.</p>
+  <p class="image-note">طريقة اللعب: اضغط مرة واحدة على اللوحة لتفعيل لوحة المفاتيح، ثم حرّك البلاطات بمفاتيح الأسهم أو بالسحب على الهاتف. انقر على أي حيوان لتسمع صوته، أو اسحب حيوانًا وأفلته على حيوان مثله ليُدمجا، أو على خانة فارغة لينتقل.</p>
 </div>
 <footer class="credit">كل الرسومات SVG مرسومة داخل الصفحة — تعمل اللعبة دون أي ملف أو خط خارجي.</footer>
 
@@ -292,7 +315,9 @@ body::before{
             '<path d="M34 80 l-6 9 M88 80 l6 9" stroke="#ffa94d" stroke-width="3" stroke-linecap="round"/>',
       front: '',
       extra: '',
-      face: '<ellipse cx="60" cy="70" rx="13" ry="6.6" fill="#2f2438" opacity=".82"/>' + eyes(60, 52, 9, 3.1)
+      face: '<path d="M46 60 Q60 55 74 60 Q76 70 60 72 Q44 70 46 60 Z" fill="#ff9f43"/>' +
+            '<path d="M48 64 Q60 68 72 64" stroke="#e07c22" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+            eyes(60, 52, 9, 3.1) + cheeks(60, 62, 15)
     },
     bunny: {
       head: '<ellipse cx="49" cy="30" rx="8.5" ry="23" fill="#fff1f4" transform="rotate(-9 49 30)"/>' +
@@ -320,8 +345,7 @@ body::before{
             '<path d="M60 88 Q50 86 48 78 Q56 82 62 82 Q68 82 76 78 Q74 86 60 88 Z" fill="#fff6ef"/>',
       front: '<path d="M40 88 Q24 92 20 82 Q32 80 38 74 Z" fill="#ff8a4c"/><path d="M22 84 Q30 84 34 80 Q30 88 22 84 Z" fill="#fff6ef"/>',
       extra: '',
-      face: '<path d="M50 66 Q60 76 70 66 Q60 70 50 66 Z" fill="#fff6ef" opacity="0"/>' +
-            '<path d="M54 62 Q60 60 66 62 Q67 70 60 71 Q53 70 54 62 Z" fill="#fff6ef"/>' +
+      face: '<path d="M54 62 Q60 60 66 62 Q67 70 60 71 Q53 70 54 62 Z" fill="#fff6ef"/>' +
             '<ellipse cx="60" cy="67" rx="3.4" ry="2.6" fill="#3a2a35"/>' +
             eyes(60, 56, 11, 3.3) + cheeks(60, 64, 16)
     },
@@ -342,8 +366,7 @@ body::before{
       front: '<ellipse cx="34" cy="58" rx="9" ry="17" fill="#d99a63" transform="rotate(14 34 58)"/>' +
              '<ellipse cx="86" cy="58" rx="9" ry="17" fill="#d99a63" transform="rotate(-14 86 58)"/>',
       extra: '<ellipse cx="60" cy="76" rx="14" ry="11" fill="#fff7ec"/>',
-      face: '<circle cx="60" cy="34" r="3" fill="#fff7ec" opacity=".0"/>' +
-            '<ellipse cx="60" cy="68" rx="5.6" ry="4.4" fill="#3a2a35"/>' +
+      face: '<ellipse cx="60" cy="68" rx="5.6" ry="4.4" fill="#3a2a35"/>' +
             '<path d="M60 72 v3 M56 83 q4 3 8 0" stroke="#8a6a50" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
             '<ellipse cx="60" cy="87" rx="4" ry="3" fill="#ff8fa3"/>' +
             '<path d="M60 76 q-5 2 -2 5 q3 2 2 -1 M60 76 q5 2 2 5 q-3 2 -2 -1" stroke="#d98aa0" stroke-width="1.6" fill="none"/>' +
@@ -372,19 +395,17 @@ body::before{
             eyes(60, 57, 12, 3.3) + cheeks(60, 68, 18)
     },
     lion: {
-      head: '<path d="M92 64 l6 -4 l-4 -6 l7 -1 l-1 -7 l7 2 l2 -7 l7 1" opacity="0" fill="#d68a35"/>' +
-            '<g fill="#d68a35"><path d="M60 30 l6 8 l9 -5 l2 10 l10 2 l-3 9 l8 7 l-8 6 l4 9 l-10 2 l-1 10 l-10 -3 l-6 9 l-6 -9 l-10 3 l-1 -10 l-10 -2 l4 -9 l-8 -6 l8 -7 l-3 -9 l10 -2 l2 -10 l9 5 Z"/></g>',
+      head: '<g fill="#d68a35"><path d="M60 30 l6 8 l9 -5 l2 10 l10 2 l-3 9 l8 7 l-8 6 l4 9 l-10 2 l-1 10 l-10 -3 l-6 9 l-6 -9 l-10 3 l-1 -10 l-10 -2 l4 -9 l-8 -6 l8 -7 l-3 -9 l10 -2 l2 -10 l9 5 Z"/></g>',
       back: '',
       front: '<ellipse cx="60" cy="64" rx="23" ry="22" fill="#ffd59a"/>',
-      extra: '<path d="M36 78 Q22 82 20 90 Q30 90 38 84" fill="#d68a35"/>' ,
+      extra: '<path d="M36 78 Q22 82 20 90 Q30 90 38 84" fill="#d68a35"/>',
       face: '<ellipse cx="60" cy="72" rx="11" ry="8" fill="#fff3e0"/>' +
             '<path d="M56 67 L64 67 L60 73 Z" fill="#a35a44"/>' +
             '<path d="M60 73 v3 M55 78 q2.5 2.5 5 0 M65 78 q-2.5 2.5 -5 0" stroke="#8a5a44" stroke-width="1.7" fill="none" stroke-linecap="round"/>' +
             eyes(60, 56, 9, 2.9) + cheeks(60, 67, 15)
     },
     unicorn: {
-      head: '<path d="M60 20 L50 34 L52 48 L60 50 L68 48 L70 34 Z" fill="#ffe9b0" opacity="0"/>' +
-            '<path d="M60 18 L52 40 L60 36 L68 40 Z" fill="#ffd05a" stroke="#f0b93a" stroke-width=".8"/>' +
+      head: '<path d="M60 18 L52 40 L60 36 L68 40 Z" fill="#ffd05a" stroke="#f0b93a" stroke-width=".8"/>' +
             '<path d="M56 38 h8" stroke="#f0b93a" stroke-width=".8"/>' +
             '<path d="M40 40 Q26 30 34 18 Q42 32 52 32 Z" fill="#ffb3c7"/>' +
             '<path d="M80 40 Q94 30 86 18 Q78 32 68 32 Z" fill="#b8b0ff"/>',
@@ -423,18 +444,10 @@ body::before{
     }
   };
 
-  function foxBody() {
-    return '<path d="M38 88 Q26 92 20 84 Q30 82 36 78 Z" fill="#ff8a4c"/>' +
-           '<path d="M60 90 Q60 52 60 52" stroke="none"/>' +
-           '<ellipse cx="60" cy="65" rx="27" ry="23" fill="#ff8a4c"/>' +
-           '<path d="M60 88 Q50 86 48 78 Q56 82 62 82 Q68 82 76 78 Q74 86 60 88 Z" fill="#fff6ef"/>';
-  }
-
   function build(name) {
-    var d = PETS[name];
-    var body = d.shape === 'fox' ? foxBody() : (d.back || '') + (d.front || '');
+    var d = PETS[name] || PETS.cat;
     return '<svg class="pet" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
-           (d.head || '') + body + (d.extra || '') + (d.face || '') + '</svg>';
+           (d.head || '') + (d.back || '') + (d.front || '') + (d.extra || '') + (d.face || '') + '</svg>';
   }
 
   var cache = {};
@@ -479,7 +492,6 @@ body::before{
     { pet: 'star',    bg: 'linear-gradient(160deg,#ffe7a8,#ffb938)', ink: '#4d2b00' }
   ];
 
-
   function kindFor(value) {
     var idx = Math.round(Math.log(value) / Math.LN2) - 1;
     if (idx < 0) idx = 0;
@@ -503,6 +515,7 @@ body::before{
 
   var BEST_KEY = 'pets2048.best';
   var STATE_KEY = 'pets2048.state';
+  var SOUND_KEY = 'pets2048.sound';
 
   var boardEl = document.getElementById('board');
   var arenaEl = document.getElementById('arena');
@@ -517,7 +530,129 @@ body::before{
   var ovText = document.getElementById('ovText');
   var ovRow = document.getElementById('ovRow');
   var newGameBtn = document.getElementById('newGame');
+  var soundBtn = document.getElementById('soundBtn');
+  var soundIco = document.getElementById('soundIco');
+  var soundLabel = document.getElementById('soundLabel');
   var hintEl = document.getElementById('hint');
+
+  /* ---------------- Sound engine (Web Audio, no external files) ---------------- */
+
+  var audioCtx = null;
+  var masterGain = null;
+  var soundOn = readStore(SOUND_KEY) !== 'off';
+  var lastVoiceAt = 0;
+
+  function ensureAudio() {
+    if (audioCtx) {
+      if (audioCtx.state === 'suspended') {
+        try { audioCtx.resume(); } catch (e) {}
+      }
+      return audioCtx;
+    }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      audioCtx = new AC();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.5;
+      masterGain.connect(audioCtx.destination);
+    } catch (e) {
+      audioCtx = null;
+      masterGain = null;
+    }
+    return audioCtx;
+  }
+
+  function tone(opts) {
+    if (!soundOn) return;
+    var ctx = ensureAudio();
+    if (!ctx || !masterGain) return;
+    var now = ctx.currentTime + (opts.delay || 0);
+    var dur = opts.dur || 0.12;
+    try {
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = opts.type || 'sine';
+      osc.frequency.setValueAtTime(opts.freq || 440, now);
+      if (opts.to) osc.frequency.exponentialRampToValueAtTime(Math.max(40, opts.to), now + dur);
+      var vol = opts.vol === undefined ? 0.2 : opts.vol;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + Math.min(0.02, dur * 0.25));
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    } catch (e) {}
+  }
+
+  var SFX = {
+    slide: function () {
+      tone({ type: 'triangle', freq: 330, to: 262, dur: 0.09, vol: 0.075 });
+    },
+    merge: function (level) {
+      var base = 330 * Math.pow(1.0595, Math.min(level, 12));
+      tone({ type: 'sine', freq: base, to: base * 1.5, dur: 0.14, vol: 0.16 });
+      tone({ type: 'triangle', freq: base * 1.5, dur: 0.16, vol: 0.09, delay: 0.06 });
+    },
+    blocked: function () {
+      tone({ type: 'sine', freq: 140, to: 110, dur: 0.1, vol: 0.07 });
+    },
+    tap: function (level) {
+      var notes = [523.25, 587.33, 659.25, 783.99, 880];
+      var base = notes[level % notes.length];
+      tone({ type: 'sine', freq: base, dur: 0.13, vol: 0.13 });
+      tone({ type: 'sine', freq: base * 1.25, dur: 0.16, vol: 0.08, delay: 0.05 });
+    },
+    newTile: function () {
+      tone({ type: 'sine', freq: 700, dur: 0.07, vol: 0.06 });
+    },
+    pickup: function () {
+      tone({ type: 'sine', freq: 480, to: 620, dur: 0.09, vol: 0.1 });
+    },
+    drop: function () {
+      tone({ type: 'triangle', freq: 300, to: 220, dur: 0.1, vol: 0.11 });
+    },
+    place: function () {
+      tone({ type: 'sine', freq: 420, to: 560, dur: 0.12, vol: 0.12 });
+    },
+    win: function () {
+      var seq = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+      for (var i = 0; i < seq.length; i++) {
+        tone({ type: 'triangle', freq: seq[i], dur: 0.26, vol: 0.15, delay: i * 0.11 });
+      }
+    },
+    over: function () {
+      var seq = [392, 349.23, 293.66, 220];
+      for (var i = 0; i < seq.length; i++) {
+        tone({ type: 'sine', freq: seq[i], dur: 0.34, vol: 0.15, delay: i * 0.16 });
+      }
+    },
+    restart: function () {
+      tone({ type: 'triangle', freq: 392, to: 784, dur: 0.2, vol: 0.13 });
+    }
+  };
+
+  function playSlide() {
+    var now = Date.now();
+    if (now - lastVoiceAt < 60) return;
+    lastVoiceAt = now;
+    SFX.slide();
+  }
+
+  function syncSoundBtn() {
+    if (!soundBtn) return;
+    soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    if (soundIco) {
+      var waves = soundIco.querySelector('.wv');
+      var muters = soundIco.querySelector('.mute');
+      if (waves) waves.style.display = soundOn ? '' : 'none';
+      if (muters) muters.hidden = soundOn;
+    }
+    if (soundLabel) soundLabel.textContent = soundOn ? 'الصوت مفعّل' : 'الصوت مكتوم';
+  }
+
+  /* ---------------- Board model ---------------- */
 
   var grid = [];
   var score = 0;
@@ -567,14 +702,6 @@ body::before{
     return { x: spot.x, y: spot.y };
   }
 
-  function bounds() {
-    var max = Math.min(window.innerWidth, window.innerHeight) - 20;
-    if (window.innerHeight > window.innerWidth && max > 380) {
-      return 380;
-    }
-    return max;
-  }
-
   function measure() {
     readRootFS();
     var rect = boardEl.getBoundingClientRect();
@@ -606,11 +733,6 @@ body::before{
     return 'translate(' + ((x * step) / rootFS) + 'rem,' + ((y * step) / rootFS) + 'rem)';
   }
 
-  function relPos(el) {
-    var r = el.getBoundingClientRect();
-    return { x: r.left - offX, y: r.top - offY };
-  }
-
   function placeTile(el, x, y, animate) {
     var pos = posStyle(x, y);
     el.style.setProperty('--pos', pos);
@@ -640,7 +762,11 @@ body::before{
   function createTileEl(tile, x, y, pop) {
     var el = document.createElement('div');
     el.className = 'tile' + (pop ? ' pop' : '');
+    if (pop) {
+      setTimeout(function () { el.classList.remove('pop'); }, 320);
+    }
     el.setAttribute('role', 'img');
+    el.setAttribute('data-id', String(tile.id));
     var face = document.createElement('div');
     face.className = 'face';
     var art = document.createElement('span');
@@ -721,6 +847,7 @@ body::before{
     var moved = false;
     var gained = 0;
     var merges = {};
+    var maxValue = 0;
     var tg = makeGrid();
 
     var xs = [0, 1, 2, 3], ys = [0, 1, 2, 3];
@@ -750,6 +877,7 @@ body::before{
           dest._m = true;
           merges[dest.id] = true;
           gained += dest.value;
+          if (dest.value > maxValue) maxValue = dest.value;
           moved = true;
         } else {
           if (nx !== x || ny !== y) moved = true;
@@ -760,7 +888,7 @@ body::before{
 
     if (!moved) return null;
     grid = tg;
-    return { gained: gained, merges: merges };
+    return { gained: gained, merges: merges, maxValue: maxValue };
   }
 
   function animateMove(result) {
@@ -798,6 +926,20 @@ body::before{
     }, 170);
   }
 
+  function floatPoints(x, y, text) {
+    var el = document.createElement('div');
+    el.className = 'floatpts';
+    el.textContent = text;
+    el.style.left = ((x * step + cell / 2) / rootFS) + 'rem';
+    el.style.top = ((y * step) / rootFS) + 'rem';
+    boardEl.appendChild(el);
+    setTimeout(function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }, 700);
+  }
+
+  /* ---------------- Overlay / messages ---------------- */
+
   function showOverlay(opts) {
     ovLead.innerHTML = window.PetArt.get(opts.lead || 'cat');
     ovTitle.textContent = opts.title;
@@ -828,6 +970,7 @@ body::before{
   function overlayShown() { return overlay.classList.contains('show'); }
 
   function showWin() {
+    SFX.win();
     showOverlay({
       lead: 'unicorn',
       title: 'وصلت إلى الوحيد 2048!',
@@ -841,6 +984,7 @@ body::before{
   }
 
   function showGameOver() {
+    SFX.over();
     showOverlay({
       lead: 'dog',
       title: 'انتهت اللعبة',
@@ -871,7 +1015,7 @@ body::before{
 
   function armBoard() {
     arenaEl.classList.add('armed');
-    hintEl.textContent = 'مفعّلة — استخدم مفاتيح الأسهم أو اسحب بإصبعك';
+    hintEl.textContent = 'مفعّلة — حرّك بالأسهم أو بالسحب، وانقر على حيوان لتسمعه';
     try { boardEl.focus({ preventScroll: true }); } catch (e) { try { boardEl.focus(); } catch (e2) {} }
   }
 
@@ -908,6 +1052,7 @@ body::before{
     won = false;
     over = false;
     busy = false;
+    cancelDrag();
     spawn();
     spawn();
     hideOverlay();
@@ -915,41 +1060,258 @@ body::before{
     updateScore(false);
     saveState();
     armBoard();
+    SFX.restart();
+  }
+
+  function afterMove() {
+    var spot = spawn();
+    if (spot) {
+      var t = grid[spot.y][spot.x];
+      tileEls[t.id] = createTileEl(t, spot.x, spot.y, true);
+      SFX.newTile();
+    }
+    busy = false;
+
+    if (!won && hasValue(WIN_VALUE)) {
+      won = true;
+      saveState();
+      showWin();
+      return;
+    }
+    if (!movesAvailable()) {
+      over = true;
+      saveState();
+      showGameOver();
+      return;
+    }
+    saveState();
+  }
+
+  function findMergedPos(result) {
+    for (var id in result.merges) {
+      if (!Object.prototype.hasOwnProperty.call(result.merges, id)) continue;
+      var pos = findTilePos(parseInt(id, 10));
+      if (pos) return pos;
+    }
+    return null;
   }
 
   function move(dir) {
     if (busy || over) return;
     var result = applyMove(dir);
-    if (!result) return;
+    if (!result) {
+      SFX.blocked();
+      return;
+    }
     busy = true;
     animateMove(result);
     score += result.gained;
     updateScore(result.gained > 0);
     commitBest();
+    playSlide();
+    if (result.maxValue) {
+      SFX.merge(Math.round(Math.log(result.maxValue) / Math.LN2) - 1);
+      var mp = findMergedPos(result);
+      if (mp) floatPoints(mp.x, mp.y, '+' + result.gained);
+    }
+    setTimeout(afterMove, 215);
+  }
 
-    setTimeout(function () {
-      var spot = spawn();
-      if (spot) {
-        var t = grid[spot.y][spot.x];
-        tileEls[t.id] = createTileEl(t, spot.x, spot.y, true);
+  /* ---------------- Drag & drop ---------------- */
+
+  var drag = null;
+  var DRAG_THRESHOLD = 12;
+
+
+  function cellBgAt(x, y) {
+    var list = boardEl.querySelectorAll('.cell-bg');
+    return list[y * SIZE + x] || null;
+  }
+
+  function clearHover() {
+    arenaEl.classList.remove('drop-ok', 'drop-bad');
+    var hov = boardEl.querySelectorAll('.cell-bg.hover-ok, .cell-bg.hover-bad');
+    for (var i = 0; i < hov.length; i++) hov[i].classList.remove('hover-ok', 'hover-bad');
+  }
+
+  function cellFromPoint(clientX, clientY) {
+    var rect = boardEl.getBoundingClientRect();
+    var cs = window.getComputedStyle(boardEl);
+    var pad = parseFloat(cs.paddingLeft) || 0;
+    var g = Math.max(6, parseFloat(cs.columnGap) || gap);
+    cell = Math.max(24, (rect.width - pad * 2 - g * (SIZE - 1)) / SIZE);
+    step = cell + g;
+    var inner = rect.width - pad * 2;
+    var c = (inner - g * (SIZE - 1)) / SIZE;
+    var st = c + g;
+    if (!st) return null;
+    var lx = clientX - (rect.left + pad);
+    var ly = clientY - (rect.top + pad);
+    if (lx < 0 || ly < 0 || lx > inner || ly > inner) return null;
+    var x = Math.floor(lx / st);
+    var y = Math.floor(ly / st);
+    if (x < 0 || x >= SIZE || y < 0 || y >= SIZE) return null;
+    return { x: x, y: y };
+  }
+
+  function cancelDrag() {
+    if (!drag) return;
+    var el = drag.el;
+    var origin = drag.origin;
+    drag = null;
+    if (el) {
+      el.style.transition = '';
+      el.style.zIndex = '';
+      el.classList.remove('dragging');
+      el.style.transform = origin;
+    }
+    clearHover();
+  }
+
+  function startDrag(e, el, tile, pos) {
+    drag = {
+      id: tile.id,
+      value: tile.value,
+      from: pos,
+      el: el,
+      origin: posStyle(pos.x, pos.y),
+      startX: e.clientX,
+      startY: e.clientY,
+      active: false
+    };
+  }
+
+  function clearAnim(el) {
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = '';
+    el.classList.remove('pop', 'merge');
+  }
+
+  function beginVisualDrag(e) {
+    drag.active = true;
+    clearAnim(drag.el);
+    placeTile(drag.el, drag.from.x, drag.from.y, false);
+    drag.el.style.transition = 'none';
+    drag.el.style.zIndex = '10';
+    drag.el.classList.add('dragging');
+    SFX.pickup();
+    moveDragTo(e.clientX, e.clientY);
+  }
+
+  function moveDragTo(clientX, clientY) {
+    if (!drag || !drag.active) return;
+    var rect = boardEl.getBoundingClientRect();
+    var cs = window.getComputedStyle(boardEl);
+    var pad = parseFloat(cs.paddingLeft) || 0;
+    var g = Math.max(6, parseFloat(cs.columnGap) || gap);
+    var c = Math.max(24, (rect.width - pad * 2 - g * (SIZE - 1)) / SIZE);
+    cell = c;
+    step = c + g;
+    var cx = clientX - rect.left - pad;
+    var cy = clientY - rect.top - pad;
+    var tx = cx - c / 2;
+    var ty = cy - c / 2;
+    drag.el.style.transform = 'translate(' + (tx / rootFS) + 'rem,' + (ty / rootFS) + 'rem)';
+
+    var target = cellFromPoint(clientX, clientY);
+    clearHover();
+    if (!target) return;
+    var t = grid[target.y][target.x];
+    var ok = !t || t.id === drag.id || t.value === drag.value;
+    if (ok) {
+      arenaEl.classList.add('drop-ok');
+    } else {
+      arenaEl.classList.add('drop-bad');
+    }
+    var bgEl = cellBgAt(target.x, target.y);
+    if (bgEl) bgEl.classList.add(ok ? 'hover-ok' : 'hover-bad');
+  }
+
+  function endDrag(e) {
+    if (!drag) return;
+    var d = drag;
+    var wasActive = d.active;
+    var target = e ? cellFromPoint(e.clientX, e.clientY) : null;
+    clearHover();
+    d.el.style.transition = '';
+    d.el.style.zIndex = '';
+    d.el.classList.remove('dragging');
+
+    if (!wasActive) {
+      drag = null;
+      d.el.style.transform = d.origin;
+      return;
+    }
+
+    if (target && !(target.x === d.from.x && target.y === d.from.y) && !over && !busy) {
+      if (tryDrop(d, target)) {
+        drag = null;
+        return;
       }
-      busy = false;
+    }
+    d.el.style.transform = d.origin;
+    drag = null;
+  }
 
-      if (!won && hasValue(WIN_VALUE)) {
+  function tryDrop(d, target) {
+    var src = grid[d.from.y][d.from.x];
+    if (!src || src.id !== d.id) return false;
+    var dest = grid[target.y][target.x];
+
+    if (!dest) {
+      grid[d.from.y][d.from.x] = null;
+      grid[target.y][target.x] = src;
+      placeTile(d.el, target.x, target.y, true);
+      SFX.place();
+      return true;
+    }
+
+    if (dest.value === d.value && dest.id !== d.id) {
+      grid[d.from.y][d.from.x] = null;
+      dest.value = dest.value * 2;
+      score += dest.value;
+      if (d.el.parentNode) d.el.parentNode.removeChild(d.el);
+      delete tileEls[d.id];
+      var mergedEl = tileEls[dest.id];
+      if (mergedEl) {
+        placeTile(mergedEl, target.x, target.y, false);
+        setFace(mergedEl, dest.value);
+        mergedEl.classList.remove('merge');
+        void mergedEl.offsetWidth;
+        mergedEl.classList.add('merge');
+      }
+      updateScore(true);
+      commitBest();
+      floatPoints(target.x, target.y, '+' + dest.value);
+      SFX.merge(Math.round(Math.log(dest.value) / Math.LN2) - 1);
+      if (!won && dest.value >= WIN_VALUE) {
         won = true;
         saveState();
-        showWin();
-        return;
-      }
-      if (!movesAvailable()) {
+        setTimeout(showWin, 260);
+      } else if (!movesAvailable()) {
         over = true;
         saveState();
-        showGameOver();
-        return;
+        setTimeout(showGameOver, 260);
       }
-      saveState();
-    }, 215);
+      return true;
+    }
+
+    SFX.blocked();
+    return false;
   }
+
+  function tapTile(el, tile, pos) {
+    var lvl = Math.round(Math.log(tile.value) / Math.LN2) - 1;
+    SFX.tap(lvl < 0 ? 0 : lvl);
+    el.classList.remove('tap');
+    void el.offsetWidth;
+    el.classList.add('tap');
+    setTimeout(function () { el.classList.remove('tap'); }, 360);
+    floatPoints(pos.x, pos.y, PET_NAMES_AR[kindFor(tile.value).pet]);
+  }
+
+  /* ---------------- Input ---------------- */
 
   var KEYMAP = {
     ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
@@ -973,26 +1335,67 @@ body::before{
   var startPt = null;
   var startTime = 0;
 
-  arenaEl.addEventListener('pointerdown', function (e) {
+  boardEl.addEventListener('pointerdown', function (e) {
     if (e.button) return;
+    if (busy || over || overlayShown()) return;
+    var target = cellFromPoint(e.clientX, e.clientY);
+    if (!target) return;
+    armBoard();
     startPt = { x: e.clientX, y: e.clientY };
     startTime = Date.now();
+    var tile = grid[target.y][target.x];
+    if (!tile) return;
+    var el = tileEls[tile.id];
+    if (!el) return;
+    startDrag(e, el, tile, target);
+    try { boardEl.setPointerCapture(e.pointerId); } catch (err) {}
   }, { passive: true });
 
-  arenaEl.addEventListener('pointerup', function (e) {
+  boardEl.addEventListener('pointermove', function (e) {
+    if (!startPt || !drag) return;
+    var dx = e.clientX - startPt.x;
+    var dy = e.clientY - startPt.y;
+    if (!drag.active && Math.max(Math.abs(dx), Math.abs(dy)) > DRAG_THRESHOLD) {
+      beginVisualDrag(e);
+      return;
+    }
+    if (drag.active) moveDragTo(e.clientX, e.clientY);
+  }, { passive: true });
+
+  boardEl.addEventListener('pointerup', function (e) {
     if (!startPt) return;
     var dx = e.clientX - startPt.x;
     var dy = e.clientY - startPt.y;
     var elapsed = Date.now() - startTime;
+    var dist = Math.max(Math.abs(dx), Math.abs(dy));
     startPt = null;
-    armBoard();
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_MIN || elapsed > 900) return;
-    if (overlayShown()) return;
+
+    if (drag) {
+      var wasActive = drag.active;
+      endDrag(e);
+      if (wasActive) return;
+    }
+
+    if (dist < DRAG_THRESHOLD && elapsed <= 700) {
+      var target = cellFromPoint(e.clientX, e.clientY);
+      if (target) {
+        var tile = grid[target.y][target.x];
+        var el = tile ? tileEls[tile.id] : null;
+        if (tile && el) tapTile(el, tile, target);
+      }
+      return;
+    }
+
+    if (dist < SWIPE_MIN || elapsed > 900) return;
+    if (overlayShown() || busy || over) return;
     var dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
     move(dir);
   });
 
-  arenaEl.addEventListener('pointercancel', function () { startPt = null; });
+  boardEl.addEventListener('pointercancel', function () {
+    startPt = null;
+    cancelDrag();
+  });
 
   arenaEl.addEventListener('touchmove', function (e) {
     if (e.cancelable) e.preventDefault();
@@ -1001,7 +1404,21 @@ body::before{
   arenaEl.addEventListener('click', function () { armBoard(); });
   newGameBtn.addEventListener('click', restart);
 
+  soundBtn.addEventListener('click', function () {
+    soundOn = !soundOn;
+    writeStore(SOUND_KEY, soundOn ? 'on' : 'off');
+    syncSoundBtn();
+    if (soundOn) {
+      ensureAudio();
+      SFX.tap(2);
+    }
+  });
+
   boardEl.addEventListener('focus', function () { arenaEl.classList.add('armed'); });
+
+  /* ---------------- Boot ---------------- */
+
+  syncSoundBtn();
 
   var restored = loadState();
   if (!restored) {
@@ -1012,6 +1429,7 @@ body::before{
   }
   renderAll();
   updateScore(false);
+  commitBest();
   if (over) showGameOver();
   else if (won) showWin();
   else saveState();
